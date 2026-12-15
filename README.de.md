@@ -43,7 +43,14 @@ Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation fe
 
 ## 🛣️ Roadmap
 
-Je nach verfügbarer Freizeit werde ich das Programm stückweise bereinigen, verbessern und auch um neue Plattformen erweitern. Außerdem möchte ich noch eine grafische Oberfläche hinzufügen. Ich werde die Fortschritte in der [changelog](changelog.md) Datei dokumentieren.
+Auch wenn ich im Moment nur sporadisch an dem Projekt arbeite gibt es doch ein paar Punkte die ich erreichen will:
+
+- das Programm stückweise bereinigen, gut strukturieren und verbessern
+- neue Plattformen hinzufügen
+- eine leichtgewichtige grafische Oberfläche hinzufügen
+- das Programm Cross Plattform mit Linux und Windows machen.
+
+Ich werde die Fortschritte in der [changelog](changelog.md) Datei dokumentieren.
 
 ---
 

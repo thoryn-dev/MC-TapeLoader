@@ -43,7 +43,14 @@ I will try to document the individual transfer protocols in detail, especially t
 
 ## 🛣️ Roadmap
 
-Depending on my available free time, I will gradually clean up, improve, and expand the program to support additional platforms. I also plan to add a graphical user interface. I will document all progress in the [changelog](changelog.md) file.
+Even though I'm only working on the project sporadically at the moment, there are a few things I want to achieve:
+
+- Clean up the program piece by piece, structure it well, and improve it
+- Add new platforms
+- Add a lightweight graphical user interface
+- Make the program cross-platform compatible with Linux and Windows.
+
+I will document all progress in the [changelog](changelog.md) file.
 
 ---
 
