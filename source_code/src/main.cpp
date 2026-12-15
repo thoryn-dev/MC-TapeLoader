@@ -55,8 +55,8 @@ int main(int argc, char* argv[]) {
 
     // Start screen and license notice
     cout << "\n###############               TapeLoader Version: " << Version << "            ############### \n";
-    cout << "\n                         Copyright (C) 2023 Manuel Fiedler\n";
-    cout << "                                Licensed under GPLv3\n";
+    cout << "\n                Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
+    cout << "                               Licensed under GPLv3\n";
 
     // Process command line parameter
     CommandLine CmdLine(argc, argv);
@@ -123,14 +123,14 @@ int main(int argc, char* argv[]) {
     cout << "   Count of bytes:    " << dec << numberOfBytes << "\n";
 
     // Open audio .wav file
-    cout << "\Open audio file...\n";
+    cout << "Open audio file...\n";
     ofstream audioFile;
     wavFileHandler wavFiHa(audioFile, sampleRate, bitDepth);
     cout << "   Samplerate:      " << sampleRate << " Hz\n";
     cout << "   Resolution:      " << bitDepth << " bits\n";
     
     // Creating audio data from hex file input data
-    cout << "\Processing audio file...\n";
+    cout << "Processing audio file...\n";
     cout << "   Platform:       " << Platform[selPlatform - 1] << "\n";
     cout << "   Program number:  " << progNumber << " (0x" << hex << progNumber << ")\n";
 

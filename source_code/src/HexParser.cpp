@@ -5,142 +5,151 @@
 
 using namespace std;
 
-//---------------------------------------------------------------------------------
-// constructor for clsss "hexFileHandler"
-//
-// parameter 1 - filestream opened hex file
-//
 hexFileHandler::hexFileHandler(ifstream& file) : hexFile(file) {
-    hexFile.open("data.hex");
-    if (hexFile.fail() == true) {
+    hexFile.open("data.hex", ios::in);
+    if (!hexFile.is_open()) {
         cout << "Error: could not open hex-file!\n";
-        std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+        this_thread::sleep_for(chrono::milliseconds(4000));
         exit(1);
     }
 }
 
-uint16_t hexFileHandler::getDataType() {
+uint16_t hexFileHandler::getDataType() const {
     return fileDataType;
 }
 
-uint16_t hexFileHandler::getStartAddress() {
+uint16_t hexFileHandler::getStartAddress() const {
     return startAddr;
 }
 
-uint16_t hexFileHandler::getEndAddress() {
+uint16_t hexFileHandler::getEndAddress() const {
     return endAddr;
 }
-//---------------------------------------------------------------------------------
-// Return data length in current Row
-//
-// return - numbers of data in row
-//
-uint16_t hexFileHandler::getAbsDataLen() {
-    return dataBuffer.size();
+
+uint16_t hexFileHandler::getAbsDataLen() const {
+    return static_cast<uint16_t>(dataBuffer.size());
 }
 
-//---------------------------------------------------------------------------------
-// read data from single row
-//
-// parameter 1 - number of row (1...n)
-// 
-// return - absolut Number of data in buffer
-//
-bool hexFileHandler::verifyChecksum() {
-    uint8_t checkSum = 0;
-    
-    for (int i = 0; i < (rowByteCount + 4); i++) {
-        checkSum += rowData[i];
+bool hexFileHandler::verifyChecksum() const {
+    if (rowData.size() < 5) return false;
+    size_t totalBytes = rowData.size();
+    uint8_t sum = 0;
+    for (size_t i = 0; i < totalBytes - 1; ++i) {
+        sum = static_cast<uint8_t>(sum + rowData[i]);
     }
-    checkSum = ~checkSum + 1;
-
-    if (rowData[(rowByteCount + 4)] == checkSum) return 1;
-    return 0;
+    uint8_t expectedChecksum = static_cast<uint8_t>((~sum) + 1);
+    return rowData[totalBytes - 1] == expectedChecksum;
 }
 
-/*
-* read data record
-* 
-* return 0 - data record read succsessful
-* return x - no data record found (x = position of fault in hex file)
-*/
-uint16_t hexFileHandler::readRecord() {
-    char asciiData[3];
-    int i = 0;
-    hexFile.clear();
-    hexFile.seekg(actualPos);
-    hexFile.get(asciiData, 2);
-    if (asciiData[0] != 58) return 1; // check if ":" is at beginn of row
-    do  {
-        actualPos = hexFile.tellg();
-        hexFile.get(asciiData, 3);
-        rowData[i] = strtol(asciiData, NULL, 16);
-        i++;
-        
-    } while (asciiData[0] != 0x00);
-    actualPos += 2;
-    return 0;
+bool hexFileHandler::readRecord() {
+    while (getline(hexFile, asciiRowData)) {
+        ++lineNumber;
 
-    
-}
+        // Windows-CR am Zeilenende entfernen
+        if (!asciiRowData.empty() && asciiRowData.back() == '\r') {
+            asciiRowData.pop_back();
+        }
 
-/*
-* parse data record of hex file
-* 
-* return 1 - end of file
-*
-*/
-bool hexFileHandler::parseRecord() {
-    if (readRecord()) {
-        cout << "Error: No dataset found in hex-file on position: " << actualPos + 1 << "\n";
-        std::this_thread::sleep_for(std::chrono::milliseconds(4000));
-        exit(1);
+        // Leere Zeilen überspringen
+        if (asciiRowData.empty()) {
+            continue;
+        }
+
+        if (asciiRowData[0] != ':') {
+            cout << "Error: Missing ':' at start of record in line " << lineNumber << "\n";
+            return false;
+        }
+
+        size_t hexChars = asciiRowData.size() - 1;
+        if (hexChars < 10 || (hexChars % 2) != 0) {
+            cout << "Error: Invalid hex record length in line " << lineNumber << "\n";
+            return false;
+        }
+
+        size_t byteCountTotal = hexChars / 2;
+        rowData.clear();
+        rowData.reserve(byteCountTotal);
+
+        try {
+            for (size_t i = 0; i < byteCountTotal; ++i) {
+                string byteStr = asciiRowData.substr(1 + i * 2, 2);
+                unsigned long val = stoul(byteStr, nullptr, 16);
+                rowData.push_back(static_cast<uint8_t>(val));
+            }
+        } catch (...) {
+            cout << "Error: Invalid hex characters in line " << lineNumber << "\n";
+            return false;
+        }
+
+        // Prüfen, ob Byte-Anzahl zur Zeilenlänge passt
+        uint8_t declaredDataBytes = rowData[0];
+        if (byteCountTotal != static_cast<size_t>(declaredDataBytes) + 5) {
+            cout << "Error: Byte count mismatch in line " << lineNumber << "\n";
+            return false;
+        }
+
+        return true;
     }
-    rowDataType = rowData[3];                       // Store row data type
-    rowByteCount = rowData[0];                      // Store row number of data bytes
-    rowStartAddr = rowData[1] * 256 + rowData[2];   // Store row start address
-    rowEndAddr = rowStartAddr + rowByteCount;       // Store row end address
 
-    if (actualPos == (rowByteCount * 2 + 13)) {
-        fileDataType = rowByteCount;                // Store first row data type
-        startAddr = rowStartAddr;                   // Store first row start address
-    }
-
-    if (rowDataType == 1)return true;               // reached end of file
-
-    absByteCount += rowByteCount;
-    endAddr = rowEndAddr - 1;
-    
-    if (verifyChecksum() == 0) {                    // calculate Cecksum 
-        cout << "Error: hex-file checksum error on position: " << actualPos - 3;
-        std::this_thread::sleep_for(std::chrono::milliseconds(4000));
-        exit(1);
-    }
-        
-    uint16_t relAddr = rowStartAddr - startAddr;
-    for (int i = 0; i < rowByteCount; i++) {        // push data into buffer
-            dataBuffer.push_back(rowData[i + 4]);
-    }
     return false;
 }
 
+bool hexFileHandler::parseRecord(bool& endOfFile) {
+    endOfFile = false;
 
-//---------------------------------------------------------------------------------
-// read hole data from .hex file to buffer array
-//
-// parameter 1 - number of row (0...n)
-// 
-// return - absolut Number of data in buffer
-//
-uint16_t hexFileHandler::parseFile() {
-    bool endOfFile = false;
-    do
-    {
-        endOfFile = parseRecord();
-    } while (!endOfFile);
-    return 0;
+    if (!readRecord()) {
+        if (hexFile.eof()) {
+            // Falls eine HEX-Datei ohne expliziten :...01... EOF-Record endet
+            endOfFile = true;
+            return true;
+        }
+        cout << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
+        this_thread::sleep_for(chrono::milliseconds(4000));
+        exit(1);
+    }
+
+    if (!verifyChecksum()) {
+        cout << "Error: hex-file checksum error in line " << lineNumber << "\n";
+        this_thread::sleep_for(chrono::milliseconds(4000));
+        exit(1);
+    }
+
+    rowByteCount = rowData[0];
+    rowStartAddr = static_cast<uint16_t>((rowData[1] << 8) | rowData[2]);
+    rowDataType  = rowData[3];
+    rowEndAddr   = static_cast<uint16_t>(rowStartAddr + rowByteCount);
+
+    if (rowDataType == 1) { // End of File Record
+        endOfFile = true;
+        return true;
+    }
+
+    if (rowDataType == 0) { // Data Record
+        if (!hasStartAddr) {
+            fileDataType = rowDataType;
+            startAddr = rowStartAddr;
+            hasStartAddr = true;
+        }
+
+        absByteCount = static_cast<uint16_t>(absByteCount + rowByteCount);
+        endAddr = static_cast<uint16_t>(rowEndAddr - 1);
+
+        for (uint16_t i = 0; i < rowByteCount; ++i) {
+            dataBuffer.push_back(rowData[4 + i]);
+        }
+    }
+
+    return true;
 }
 
-uint8_t hexFileHandler::getData(uint16_t byteNumber) {
-    return dataBuffer[byteNumber];
+uint16_t hexFileHandler::parseFile() {
+    bool endOfFile = false;
+    while (!endOfFile) {
+        parseRecord(endOfFile);
+    }
+    return getAbsDataLen();
+}
+
+uint8_t hexFileHandler::getData(uint16_t byteNumber) const {
+    return dataBuffer.at(byteNumber);
 }
