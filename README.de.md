@@ -8,9 +8,9 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/logos/logo-git-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="images/logos/logo-git-light.svg">
-    <img alt="Projekt Logo" src="images/logos/logo-git-light.svg" width="450">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logos/logo-git-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logos/logo-git-light.svg">
+    <img alt="Projekt Logo" src="assets/logos/logo-git-light.svg" width="450">
   </picture>
 </div>
 
