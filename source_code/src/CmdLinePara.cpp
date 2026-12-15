@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
-#include <iostream>
-#include <string>
 #include "CmdLinePara.h"
 
-using namespace std;
+//using namespace std;
 
-CommandLine::CommandLine(int argc, char** argv) : argc(argc), argv(argv) {
+// Constructor
+CommandLine::CommandLine(int argc, char** argv) : argumentCount(argc), argumentString(argv) {
+
 }
 
-int CommandLine::getNumbOfCmd() {
-	return argc - 1;
+int CommandLine::getNumberOfCommands() {
+	return argumentCount - 1;
 }
 
 bool CommandLine::checkCommand(const char* identifier)
 {
-	for (int i = 0; i < argc; i++) {
-		if (argv[i][0] == '/') {
-			argv[i][1] = tolower(argv[i][1]);
-			if (argv[i][1] == *identifier) {
+	for (int i = 0; i < argumentCount; i++) {
+		if (argumentString[i][0] == '-') {
+			argumentString[i][1] = tolower(argumentString[i][1]);
+			if (argumentString[i][1] == *identifier) {
 				lastCommand = i;
 				//cout << "Index: " << lastCommand << "\n";
 				return true;
@@ -31,10 +31,10 @@ bool CommandLine::checkCommand(const char* identifier)
 
 int CommandLine::getParameterValue() {
 	lastCommand += 1;
-	return stoi(argv[lastCommand]);
+	return std::stoi(argumentString[lastCommand]);
 }
 
 char* CommandLine::getParameterString() {
 	lastCommand += 1;
-	return (argv[lastCommand]);
+	return (argumentString[lastCommand]);
 }

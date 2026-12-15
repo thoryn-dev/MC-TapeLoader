@@ -9,7 +9,6 @@ hexFileHandler::hexFileHandler(ifstream& file) : hexFile(file) {
     hexFile.open("data.hex", ios::in);
     if (!hexFile.is_open()) {
         cout << "Error: could not open hex-file!\n";
-        this_thread::sleep_for(chrono::milliseconds(4000));
         exit(1);
     }
 }
@@ -104,13 +103,11 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
             return true;
         }
         cout << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
-        this_thread::sleep_for(chrono::milliseconds(4000));
         exit(1);
     }
 
     if (!verifyChecksum()) {
         cout << "Error: hex-file checksum error in line " << lineNumber << "\n";
-        this_thread::sleep_for(chrono::milliseconds(4000));
         exit(1);
     }
 

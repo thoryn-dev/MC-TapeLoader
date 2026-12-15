@@ -16,7 +16,7 @@
 using namespace std;
 
 // Miscellaneous variables
-const string Version = "1.2 beta";
+const string Version = "1.2.0 beta";
 const string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
 // Variables for configuration
 int sampleRate = 48000, bitDepth = 8;     // Audio format configuration
@@ -51,15 +51,75 @@ void PlayData() {
 #endif
 }
 
-int main(int argc, char* argv[]) {
+void printHelp(){
+    std::cout << R"(
+Use of command line parameter: TapeLoader [OPTIONS]
 
-    // Start screen and license notice
-    cout << "\n###############               TapeLoader Version: " << Version << "            ############### \n";
-    cout << "\n                Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
-    cout << "                               Licensed under GPLv3\n";
+Some parameters have default values if they are not specified. The default
+values are marked in the options list.
+
+Options:
+  -i, --inputfile <FILE>  Path to HEX input file
+  -p, --platform          Select the target microcomputer platform
+                            1 = Profi-5E/50E (default)
+                            2 = MPF-1
+                            3 = KIM-1
+                            4 = LC-80
+  -n, --number            Program number
+  -s, --samplerate        Sample rate for WAV output file
+                            1 =  44.1 kHz
+                            2 =  48.0 kHz (default)
+                            3 =  96.0 kHz
+                            4 = 192.0 kHz
+  -r, --resolution        Resolution for WAV output file
+                            1 =  8 bit (default)
+                            2 = 16 bit
+                            3 = 24 bit
+                            4 = 32 bit
+  -a, --audioout          Playback WAV file direct on soundcard
+                          audio output
+  -d, --directout         Start audio output without confirmation
+  -h, --help              Displays this help and exits the program
+
+Example:
+  TapeLoader -p 3 -d -i data.hex
+
+)";
+}
+
+void printVersion(){
+    std::cout << R"(
+TapeLoader 1.2.0 beta
+Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Source code: https://github.com/thoryn-dev/MC-TapeLoader
+
+)";
+}
+
+int main(int argc, char* argv[]) {
 
     // Process command line parameter
     CommandLine CmdLine(argc, argv);
+    // Shows help text on terminal
+    if (CmdLine.checkCommand("h") == true) {
+        printHelp();
+        return 0;
+    }
+    // Shows version text on terminal
+    if (CmdLine.checkCommand("v") == true) {
+        printVersion();
+        return 0;
+    }
+
+    // Start screen and license notice
+    cout << "TapeLoader Version: " << Version << "\n\n";
+    cout << "Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
+    cout << "Licensed under GPLv3\n";
+
     // Set audio sample rate
     if (CmdLine.checkCommand("s") == true) {
         switch (CmdLine.getParameterValue()) {
@@ -73,7 +133,6 @@ int main(int argc, char* argv[]) {
             sampleRate = 192000; break;
         default:
             cout << "\nError:, Wrong argument for parameter /s!\n";
-            std::this_thread::sleep_for(std::chrono::milliseconds(4000));
             exit(1);
         }
     }
@@ -90,7 +149,6 @@ int main(int argc, char* argv[]) {
             bitDepth = 32; break;
         default:
             cout << "\nError: Wrong argument for parameter /r!\n";
-            std::this_thread::sleep_for(std::chrono::milliseconds(4000));
             exit(1);
         }
     }
@@ -103,9 +161,9 @@ int main(int argc, char* argv[]) {
         progNumber = CmdLine.getParameterValue();
     }
     // Only create .wav without playing
-    noPlayAudio = CmdLine.checkCommand("w");
+    noPlayAudio = !CmdLine.checkCommand("a");
     // start playing audio without query
-    noQuery = CmdLine.checkCommand("o");
+    noQuery = (CmdLine.checkCommand("d") || noPlayAudio);
 
     // Load hex file
     cout << "\nLoad hex-file...\n";
@@ -117,22 +175,22 @@ int main(int argc, char* argv[]) {
     uint16_t startAddress = hexFiHa.getStartAddress();
     uint16_t endAddress = hexFiHa.getEndAddress();
     uint16_t numberOfBytes = hexFiHa.getAbsDataLen();
-    cout << "   File format:    " << dataLength << " bit\n";
-    cout << "   Start address:   " << hex << startAddress << " hex\n";
-    cout << "   End address:     " << hex << endAddress << " hex\n";
-    cout << "   Count of bytes:    " << dec << numberOfBytes << "\n";
+    cout << "  File format:       " << dataLength << " bit\n";
+    cout << "  Start address:     " << hex << startAddress << " hex\n";
+    cout << "  End address:       " << hex << endAddress << " hex\n";
+    cout << "  Count of bytes:    " << dec << numberOfBytes << "\n\n";
 
     // Open audio .wav file
     cout << "Open audio file...\n";
     ofstream audioFile;
     wavFileHandler wavFiHa(audioFile, sampleRate, bitDepth);
-    cout << "   Samplerate:      " << sampleRate << " Hz\n";
-    cout << "   Resolution:      " << bitDepth << " bits\n";
+    cout << "  Samplerate:        " << sampleRate << " Hz\n";
+    cout << "  Resolution:        " << bitDepth << " bits\n\n";
     
     // Creating audio data from hex file input data
     cout << "Processing audio file...\n";
-    cout << "   Platform:       " << Platform[selPlatform - 1] << "\n";
-    cout << "   Program number:  " << progNumber << " (0x" << hex << progNumber << ")\n";
+    cout << "  Platform:          " << Platform[selPlatform - 1] << "\n";
+    cout << "  Program number:    " << progNumber << " (0x" << hex << progNumber << ")\n\n";
 
     // Configure .wav Header
     wavFiHa.configFile();
@@ -247,14 +305,13 @@ int main(int argc, char* argv[]) {
         break;
     default:
         cout << "\nError: Wrong argument for parameter /p!\n";
-        std::this_thread::sleep_for(std::chrono::milliseconds(4000));
         exit(1);
     }
 
     // Close .wav file
     wavFiHa.closeFile();
     int audioDuration = wavFiHa.getDuration();
-    cout << "   Audio duration:    " << dec << audioDuration << " s\n";
+    cout << "  Audio duration:    " << dec << audioDuration << " s\n";
 
     if(!noQuery) cout << "\nTo start transfer press enter...";
     while (!noQuery && (getchar() != 10))
@@ -269,7 +326,6 @@ int main(int argc, char* argv[]) {
         t1.join();
     }
 
-    cout << "\nDone!\n";
-    std::this_thread::sleep_for(std::chrono::milliseconds(4000));
+    cout << "Done!\n";
     return 0;
 }

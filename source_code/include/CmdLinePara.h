@@ -2,14 +2,19 @@
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
 #pragma once
+#include <iostream>
+#include <string>
 
 class CommandLine {
-	int argc, lastCommand = 0;
-	char** argv;
+
+	int argumentCount, lastCommand = 0;
+	char** argumentString;
+
 public:
 	CommandLine(int, char**);
-	int getNumbOfCmd();
+	int getNumberOfCommands();
 	bool checkCommand(const char*);
 	int getParameterValue();
 	char* getParameterString();
+
 };

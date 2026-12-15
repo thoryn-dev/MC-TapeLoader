@@ -8,16 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 ## [Unreleased]
 
 ### Added
-- 
+- add help text output on terminal with parameter '-h'
+- add version text output on terminal with parameter '-v'
 
 ### Changed
--
+- change command line parameter prefix from '/' to '-'
 
 ### Deprecated
 -
 
 ### Removed
--
+- remove 4 second halt time after terminal status and error messages
 
 ### Fixed
 - 
