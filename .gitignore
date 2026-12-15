@@ -1,0 +1,44 @@
+# Build-Ordner & CMake-Artefakte
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Kompilierte Objekte & Binaries (Linux & Windows)
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.pdb
+*.ilk
+
+# IDE- & Editor-Dateien (VS Code & Visual Studio)
+.vscode/
+.vs/
+*.sln
+*.vcxproj*
+*.user
+*.swp
+*~
+
+# Generierte Test- & Ausgabedateien des TapeLoaders
+*.wav
+*.raw
+
+# Betriebssystem-Dateien (Linux & Windows)
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# private folder for notes
+private/
