@@ -3,12 +3,10 @@
 
 #include "HexParser.h"
 
-using namespace std;
-
-hexFileHandler::hexFileHandler(ifstream& file) : hexFile(file) {
-    hexFile.open("data.hex", ios::in);
+hexFileHandler::hexFileHandler(std::ifstream& file) : hexFile(file) {
+    hexFile.open("data.hex", std::ios::in);
     if (!hexFile.is_open()) {
-        cout << "Error: could not open hex-file!\n";
+        std::cout << "Error: could not open hex-file!\n";
         exit(1);
     }
 }
@@ -55,13 +53,13 @@ bool hexFileHandler::readRecord() {
         }
 
         if (asciiRowData[0] != ':') {
-            cout << "Error: Missing ':' at start of record in line " << lineNumber << "\n";
+            std::cout << "Error: Missing ':' at start of record in line " << lineNumber << "\n";
             return false;
         }
 
         size_t hexChars = asciiRowData.size() - 1;
         if (hexChars < 10 || (hexChars % 2) != 0) {
-            cout << "Error: Invalid hex record length in line " << lineNumber << "\n";
+            std::cout << "Error: Invalid hex record length in line " << lineNumber << "\n";
             return false;
         }
 
@@ -71,19 +69,19 @@ bool hexFileHandler::readRecord() {
 
         try {
             for (size_t i = 0; i < byteCountTotal; ++i) {
-                string byteStr = asciiRowData.substr(1 + i * 2, 2);
-                unsigned long val = stoul(byteStr, nullptr, 16);
+                std::string byteStr = asciiRowData.substr(1 + i * 2, 2);
+                unsigned long val = std::stoul(byteStr, nullptr, 16);
                 rowData.push_back(static_cast<uint8_t>(val));
             }
         } catch (...) {
-            cout << "Error: Invalid hex characters in line " << lineNumber << "\n";
+            std::cout << "Error: Invalid hex characters in line " << lineNumber << "\n";
             return false;
         }
 
         // Prüfen, ob Byte-Anzahl zur Zeilenlänge passt
         uint8_t declaredDataBytes = rowData[0];
         if (byteCountTotal != static_cast<size_t>(declaredDataBytes) + 5) {
-            cout << "Error: Byte count mismatch in line " << lineNumber << "\n";
+            std::cout << "Error: Byte count mismatch in line " << lineNumber << "\n";
             return false;
         }
 
@@ -102,12 +100,12 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
             endOfFile = true;
             return true;
         }
-        cout << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
+        std::cout << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
         exit(1);
     }
 
     if (!verifyChecksum()) {
-        cout << "Error: hex-file checksum error in line " << lineNumber << "\n";
+        std::cout << "Error: hex-file checksum error in line " << lineNumber << "\n";
         exit(1);
     }
 

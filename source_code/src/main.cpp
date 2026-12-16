@@ -13,11 +13,11 @@
 #pragma comment(lib, "winmm.lib")
 #endif
 
-using namespace std;
+//using namespace std;
 
 // Miscellaneous variables
-const string Version = "1.2.0 beta";
-const string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
+const std::string Version = "1.2.0 beta";
+const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
 // Variables for configuration
 int sampleRate = 48000, bitDepth = 8;     // Audio format configuration
 int selPlatform = 1, progNumber = 1;      // Program configuration
@@ -60,7 +60,7 @@ values are marked in the options list.
 
 Options:
   -i, --inputfile <FILE>  Path to HEX input file
-  -p, --platform          Select the target microcomputer platform
+  -t, --target            Select the target microcomputer platform
                             1 = Profi-5E/50E (default)
                             2 = MPF-1
                             3 = KIM-1
@@ -80,6 +80,7 @@ Options:
                           audio output
   -d, --directout         Start audio output without confirmation
   -h, --help              Displays this help and exits the program
+  -v, --version           Shows the actual version and exits the program
 
 Example:
   TapeLoader -p 3 -d -i data.hex
@@ -102,72 +103,33 @@ Source code: https://github.com/thoryn-dev/MC-TapeLoader
 
 int main(int argc, char* argv[]) {
 
-    // Process command line parameter
-    CommandLine CmdLine(argc, argv);
-    // Shows help text on terminal
-    if (CmdLine.checkCommand("h") == true) {
+    CommandLine CmdLine(argc, argv);  // Process command line parameter
+
+    if (CmdLine.checkCommand<bool>("-h") == true) {             // Shows help text on terminal
         printHelp();
         return 0;
     }
-    // Shows version text on terminal
-    if (CmdLine.checkCommand("v") == true) {
+    
+    if (CmdLine.checkCommand<bool>("-v") == true) {             // Shows version text on terminal
         printVersion();
         return 0;
     }
+   
+    sampleRate = CmdLine.checkCommand<int>("-s");                // Set audio sample rate
+    bitDepth = CmdLine.checkCommand<int>("-r");                  // Set audio resolution
+    selPlatform = CmdLine.checkCommand<int>("-t");               // Select target platform
+    progNumber = CmdLine.checkCommand<int>("-n");                // Set program ID
+    noPlayAudio = !CmdLine.checkCommand<bool>("-a");             // Only create .wav without playing
+    noQuery = (CmdLine.checkCommand<bool>("-d") || noPlayAudio); // start playing audio without query
 
     // Start screen and license notice
-    cout << "TapeLoader Version: " << Version << "\n\n";
-    cout << "Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
-    cout << "Licensed under GPLv3\n";
-
-    // Set audio sample rate
-    if (CmdLine.checkCommand("s") == true) {
-        switch (CmdLine.getParameterValue()) {
-        case 1:
-            sampleRate = 44100; break;
-        case 2:
-            sampleRate = 48000; break;
-        case 3:
-            sampleRate = 96000; break;
-        case 4:
-            sampleRate = 192000; break;
-        default:
-            cout << "\nError:, Wrong argument for parameter /s!\n";
-            exit(1);
-        }
-    }
-    // Set audio resolution
-    if (CmdLine.checkCommand("r") == true) {
-        switch (CmdLine.getParameterValue()) {
-        case 1:
-            bitDepth = 8; break;
-        case 2:
-            bitDepth = 16; break;
-        case 3:
-            bitDepth = 24; break;
-        case 4:
-            bitDepth = 32; break;
-        default:
-            cout << "\nError: Wrong argument for parameter /r!\n";
-            exit(1);
-        }
-    }
-    // Select target platform
-    if (CmdLine.checkCommand("p") == true) {
-        selPlatform = CmdLine.getParameterValue();
-    }
-    // Set program ID
-    if (CmdLine.checkCommand("n") == true) {
-        progNumber = CmdLine.getParameterValue();
-    }
-    // Only create .wav without playing
-    noPlayAudio = !CmdLine.checkCommand("a");
-    // start playing audio without query
-    noQuery = (CmdLine.checkCommand("d") || noPlayAudio);
+    std::cout << "TapeLoader Version: " << Version << "\n\n";
+    std::cout << "Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
+    std::cout << "Licensed under GPLv3\n";
 
     // Load hex file
-    cout << "\nLoad hex-file...\n";
-    ifstream hexFile;
+    std::cout << "\nLoad hex-file...\n";
+    std::ifstream hexFile;
     hexFileHandler hexFiHa(hexFile);
     hexFiHa.parseFile();
 
@@ -175,22 +137,22 @@ int main(int argc, char* argv[]) {
     uint16_t startAddress = hexFiHa.getStartAddress();
     uint16_t endAddress = hexFiHa.getEndAddress();
     uint16_t numberOfBytes = hexFiHa.getAbsDataLen();
-    cout << "  File format:       " << dataLength << " bit\n";
-    cout << "  Start address:     " << hex << startAddress << " hex\n";
-    cout << "  End address:       " << hex << endAddress << " hex\n";
-    cout << "  Count of bytes:    " << dec << numberOfBytes << "\n\n";
+    std::cout << "  File format:       " << dataLength << " bit\n";
+    std::cout << "  Start address:     " << std::hex << startAddress << " hex\n";
+    std::cout << "  End address:       " << std::hex << endAddress << " hex\n";
+    std::cout << "  Count of bytes:    " << std::dec << numberOfBytes << "\n\n";
 
     // Open audio .wav file
-    cout << "Open audio file...\n";
-    ofstream audioFile;
+    std::cout << "Open audio file...\n";
+    std::ofstream audioFile;
     wavFileHandler wavFiHa(audioFile, sampleRate, bitDepth);
-    cout << "  Samplerate:        " << sampleRate << " Hz\n";
-    cout << "  Resolution:        " << bitDepth << " bits\n\n";
+    std::cout << "  Samplerate:        " << sampleRate << " Hz\n";
+    std::cout << "  Resolution:        " << bitDepth << " bits\n\n";
     
     // Creating audio data from hex file input data
-    cout << "Processing audio file...\n";
-    cout << "  Platform:          " << Platform[selPlatform - 1] << "\n";
-    cout << "  Program number:    " << progNumber << " (0x" << hex << progNumber << ")\n\n";
+    std::cout << "Processing audio file...\n";
+    std::cout << "  Platform:          " << Platform[selPlatform - 1] << "\n";
+    std::cout << "  Program number:    " << progNumber << " (0x" << std::hex << progNumber << ")\n\n";
 
     // Configure .wav Header
     wavFiHa.configFile();
@@ -304,28 +266,28 @@ int main(int argc, char* argv[]) {
         ProAud.processCycles(2000, 4000);
         break;
     default:
-        cout << "\nError: Wrong argument for parameter /p!\n";
+        std::cout << "\nError: Wrong argument for parameter /p!\n";
         exit(1);
     }
 
     // Close .wav file
     wavFiHa.closeFile();
     int audioDuration = wavFiHa.getDuration();
-    cout << "  Audio duration:    " << dec << audioDuration << " s\n";
+    std::cout << "  Audio duration:    " << std::dec << audioDuration << " s\n";
 
-    if(!noQuery) cout << "\nTo start transfer press enter...";
+    if(!noQuery) std::cout << "\nTo start transfer press enter...";
     while (!noQuery && (getchar() != 10))
     {
     }
 
     if (noPlayAudio == false) {
         // Transfer data
-        cout << "\nTransfering audio file...\n\n";
-        thread t1(PlayData);
+        std::cout << "\nTransfering audio file...\n\n";
+        std::thread t1(PlayData);
         wavFiHa.transferData(audioDuration);
         t1.join();
     }
 
-    cout << "Done!\n";
+    std::cout << "Done!\n";
     return 0;
 }

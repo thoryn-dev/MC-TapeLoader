@@ -12,8 +12,6 @@
 
 #include "AudioParser.h"
 
-using namespace std;
-
 //---------------------------------------------------------------------------------
 // wavFileHandling
 //
@@ -21,12 +19,12 @@ using namespace std;
 //---------------------------------------------------------------------------------
 //
 class wavFileHandler {
-    ofstream& audioFile;
+    std::ofstream& audioFile;
     int sampleRate, bitDepth, blockAlign, uint8_tRate, prePosData, postPosData;
     int maxByteValue, minByteValue;
     uint32_t byteRate;
 public:
-    wavFileHandler(ofstream&, int, int);
+    wavFileHandler(std::ofstream&, int, int);
     void configFile();
     void writeToFile(int, int);
     void closeFile();

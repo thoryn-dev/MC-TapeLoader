@@ -3,8 +3,6 @@
 
 #include "AudioParser.h"
 
-using namespace std;
-
 //---------------------------------------------------------------------------------
 // Class wavFileHandler
 //---------------------------------------------------------------------------------
@@ -16,7 +14,7 @@ using namespace std;
 // parameter 2 - audio sample rate
 // parameter 3 - audio bit depth
 //
-wavFileHandler::wavFileHandler(ofstream& file, int rate, int depth) : audioFile(file), sampleRate(rate), bitDepth(depth) {
+wavFileHandler::wavFileHandler(std::ofstream& file, int rate, int depth) : audioFile(file), sampleRate(rate), bitDepth(depth) {
     prePosData = 0;
     postPosData = 0;
     blockAlign = bitDepth / 8;
@@ -30,7 +28,7 @@ wavFileHandler::wavFileHandler(ofstream& file, int rate, int depth) : audioFile(
         maxByteValue = pow(2, bitDepth) / 2 - 1;   // Other resolutions uses signed range
         minByteValue = pow(2, bitDepth) / -2;
     }
-    audioFile.open("data_out.wav", ios::binary);   // Open .wav file
+    audioFile.open("data_out.wav", std::ios::binary);   // Open .wav file
 }
 
 void wavFileHandler::configFile() {
@@ -62,7 +60,7 @@ void wavFileHandler::closeFile() {
     postPosData = audioFile.tellp();           // Store position after data to calculate size
     audioFile.seekp(prePosData - 4);           // Go to startposition of data block
     writeToFile(postPosData - prePosData, 4);  // Write data block size to placeholder
-    audioFile.seekp(4, ios::beg);
+    audioFile.seekp(4, std::ios::beg);
     writeToFile(postPosData - 8, 4);           // Write file size to RIFF-header
     audioFile.close();                         // Close WAV File
 }
@@ -91,14 +89,14 @@ int wavFileHandler::getMinByteValue() {
 }
 
 void wavFileHandler::transferData(int duration) {
-    cout << "                                            | 100%\r";
-    cout << "0% |";
+    std::cout << "                                            | 100%\r";
+    std::cout << "0% |";
     for (int i = 0; i < 40; i++) {
         std::cout << "#" << std::flush;
-        //cout << "#";
+        //std::cout << "#";
         std::this_thread::sleep_for(std::chrono::milliseconds(1000 * (duration + 1) / 40));
     }
-    cout << "\n";
+    std::cout << "\n";
 }
 
 ProcessAudio::ProcessAudio(wavFileHandler& intface) : FileHandler_(intface) {

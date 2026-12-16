@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - add version text output on terminal with parameter '-v'
 
 ### Changed
+- change command line parameter '-p' to '-t'
 - change command line parameter prefix from '/' to '-'
 
 ### Deprecated

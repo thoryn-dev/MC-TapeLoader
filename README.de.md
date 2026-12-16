@@ -33,6 +33,50 @@ Work is still in progress. 👨🏻‍💻
     - Profi-5E
     - KIM-1
     - MPF-1
+    - LC-80
+
+## ⚙️ Benutzung
+
+Das Programm wird über die Kommandozeile aufgerufen. Im gleichen Ordner wird die zu übertragende Datei `data.hex` abgelegt. Das Programm wandelt den Inhalt der Datei in die Audiodaten um und gibt diese als WAV-Datei aus. Zusätzlich kann auch die direkte Ausgabe über die Soundkarte erfolgen. Nach dem Umwandeln werden verschiedene Informationen zur Hex Datei und zur Audioausgabe angezeigt.
+
+An das Programm können Kommandozeilen-Parameter übergeben werden um das verhalten zu steuern. Das Programm kann mithilfe dieser Parameter auch in ein Script oder eine IDE integriert werden, sodass ein Laden direkt aus der IDE erfolgen kann.
+
+⚠️ **Achtung:** Die Audiodaten werden vom Programm immer mit voller Aussteuerung generiert! Die Wiedergabe der umgewandelten Hex-Daten, über Kopfhörer oder Lautsprecher kann, bei nicht angepasster Lautstärkeeinstellung, zu Gehörschäden führen.
+
+### Kommandozeilen-Parameter
+
+Ein Beispiel für den korrekten Aufruf:
+
+```text
+~$ ./TapeLoader -t 1 -s 48000 -r 8 -a
+```
+
+Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch bereits geplante Parameter mit aufgeführt aber entsprechend gekennzeichnet.
+
+```text
+-i, --inputfile <FILE>  Pfad zur HEX-Datei (zukünftig)
+-t, --target            Wählt die Zielplattform aus, an die übertragen werden soll
+                          1 = Profi-5E/50E (standard)
+                          2 = MPF-1
+                          3 = KIM-1
+                          4 = LC-80
+-n, --number            Programm Nummer, die mitgesendet wird (notwendig bei einigen Plattformen)
+-s, --samplerate        Abtastrate für die WAV Ausgabedatei
+                           44100 kHz
+                           48000 kHz (standard)
+                           96000 kHz
+                          192000 kHz
+-r, --resolution        Auflösung für die WAV Ausgabedatei
+                           8 bit (standard)
+                          16 bit
+                          24 bit
+                          32 bit
+-a, --audioout          Gibt die Audiospur direkt auf der Soundkarte aus
+-d, --directout         Startet die Audioausgabe direkt ohne Rückfrage
+-h, --help              Zeigt den Hilfe-Text zu den Parametern an
+-v, --version           Zeigt die aktuelle Version des Programms an
+
+```
 
 ## 📝 Dokumentation
 
@@ -40,15 +84,25 @@ Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation fe
 
 ---
 
+## 🐞 Bekannte Fehler und fehlende Funktionen
+
+- (Bug) Kein Laden von Programmen mit segmentierten Speicheradressen möglich.
+- (Bug) Das Programm überprüft die Kommandozeilen-Parameter nicht auf Plausibilität. Falsche Parameter können zum Absturz führen.
+- (fehlende Funktion) Das Programm benutzt momentan fest den Dateiname `data.hex` und die Datei muss im gleichen Verzeichnis wie TapeLoader liegen.
+- (fehlende Funktion) Das Programm gibt die Audiodatei immer im selben Verzeichnis mit dem festen Namen `data_out.wav` aus.
+- (fehlende Funktion) Die Prüfsummenauswertung für die HEX-Datei lässt sich nicht ausschalten, um z.B. manuell geänderte Dateien zu laden.
+- (fehlende Funktion) Es werden keine Standardwerte für Kommandozeilen-Parameter verwendet. Das heißt es müssen alle Parameter, die einen Wert übergeben beim Aufruf angegeben werden.
+- (fehlende Funktion) Es werden keine ausführlichen Kommandozeilen-Parameter wie `--samplerate` erkannt.
 
 ## 🛣️ Roadmap
 
 Auch wenn ich im Moment nur sporadisch an dem Projekt arbeite gibt es doch ein paar Punkte die ich erreichen will:
 
 - das Programm stückweise bereinigen, gut strukturieren und verbessern
-- neue Plattformen hinzufügen
+- das Programm Cross Plattform mit Linux und Windows machen
+- Verwendung einer Bibliothek zur Audioausgabe ohne plattformabhängige Funktionen zu nutzen
 - eine leichtgewichtige grafische Oberfläche hinzufügen
-- das Programm Cross Plattform mit Linux und Windows machen.
+- neue Plattformen hinzufügen
 
 Ich werde die Fortschritte in der [changelog](changelog.md) Datei dokumentieren.
 
