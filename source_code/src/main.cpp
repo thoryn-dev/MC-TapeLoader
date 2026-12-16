@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
-#include <thread>
-#include "AudioParser.h"
-#include "HexParser.h"
-#include "CmdLinePara.h"
-
-//#pragma comment(lib, "winmm.lib")
-
 #ifdef _WIN32
 #include <windows.h>
 #pragma comment(lib, "winmm.lib")
 #endif
 
-//using namespace std;
+#include <thread>
+#include "AudioParser.h"
+#include "HexParser.h"
+#include "CmdLinePara.h"
 
 // Miscellaneous variables
 const std::string Version = "1.2.0 beta";
 const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
+
 // Variables for configuration
 int sampleRate = 48000, bitDepth = 8;     // Audio format configuration
 int selPlatform = 1, progNumber = 1;      // Program configuration
@@ -67,15 +64,15 @@ Options:
                             4 = LC-80
   -n, --number            Program number
   -s, --samplerate        Sample rate for WAV output file
-                            1 =  44.1 kHz
-                            2 =  48.0 kHz (default)
-                            3 =  96.0 kHz
-                            4 = 192.0 kHz
+                             44100 kHz
+                             48000 kHz (default)
+                             96000 kHz
+                            192000 kHz
   -r, --resolution        Resolution for WAV output file
-                            1 =  8 bit (default)
-                            2 = 16 bit
-                            3 = 24 bit
-                            4 = 32 bit
+                             8 bit (default)
+                            16 bit
+                            24 bit
+                            32 bit
   -a, --audioout          Playback WAV file direct on soundcard
                           audio output
   -d, --directout         Start audio output without confirmation
@@ -83,7 +80,7 @@ Options:
   -v, --version           Shows the actual version and exits the program
 
 Example:
-  TapeLoader -p 3 -d -i data.hex
+  TapeLoader -t 3 -n 1 -s 48000 -r 8 -d -i data.hex
 
 )";
 }
@@ -103,7 +100,7 @@ Source code: https://github.com/thoryn-dev/MC-TapeLoader
 
 int main(int argc, char* argv[]) {
 
-    CommandLine CmdLine(argc, argv);  // Process command line parameter
+    CommandLine CmdLine(argc, argv);                            // Process command line parameter
 
     if (CmdLine.checkCommand<bool>("-h") == true) {             // Shows help text on terminal
         printHelp();
@@ -119,8 +116,8 @@ int main(int argc, char* argv[]) {
     bitDepth = CmdLine.checkCommand<int>("-r");                  // Set audio resolution
     selPlatform = CmdLine.checkCommand<int>("-t");               // Select target platform
     progNumber = CmdLine.checkCommand<int>("-n");                // Set program ID
-    noPlayAudio = !CmdLine.checkCommand<bool>("-a");             // Only create .wav without playing
-    noQuery = (CmdLine.checkCommand<bool>("-d") || noPlayAudio); // start playing audio without query
+    noPlayAudio = !CmdLine.checkCommand<bool>("-a");             // Only create *.WAV without playing
+    noQuery = (CmdLine.checkCommand<bool>("-d") || noPlayAudio); // Start playing audio without query
 
     // Start screen and license notice
     std::cout << "TapeLoader Version: " << Version << "\n\n";
@@ -160,113 +157,92 @@ int main(int argc, char* argv[]) {
 
     // Sample audio data
     switch (selPlatform) {
-    case 1: // Profi-5E/50E
-        // Sync sequence
-        ProAud.processCycles(1000, 7000);
-        // Program number
-        ProAud.encodeByte(progNumber & 0xFF); // Low Byte
-        ProAud.encodeByte(progNumber >> 8);   // High byte
-        // Address termination
-        ProAud.processCycles(3000, 4);
-        // Middle sync
-        ProAud.processCycles(2000, 5400);
-        // Memory start address
-        ProAud.encodeByte(startAddress & 0xFF);
+    case 1:                                           // Profi-5E/50E
+        ProAud.processCycles(1000, 7000);             // Sync sequence
+        ProAud.encodeByte(progNumber & 0xFF);         // Program number (low byte)
+        ProAud.encodeByte(progNumber >> 8);           // Program number (high byte)
+        ProAud.processCycles(3000, 4);                // Address termination
+        ProAud.processCycles(2000, 5400);             // Middle sync
+        ProAud.encodeByte(startAddress & 0xFF);       // Memory start address
         ProAud.encodeByte(startAddress >> 8);
-        // Memory end address
-        ProAud.encodeByte(endAddress & 0xFF);
+        ProAud.encodeByte(endAddress & 0xFF);         // Memory end address
         ProAud.encodeByte(endAddress >> 8);
-        // Programm data
-        for (int i = 0; i < numberOfBytes; i++) {
+        for (int i = 0; i < numberOfBytes; i++) {     // Programm data
             ProAud.encodeByte(hexFiHa.getData(i));
         }
-        // Data termination
-        ProAud.processCycles(3000, 4);
-        // End sync
-        ProAud.processCycles(2000, 2700);
+        ProAud.processCycles(3000, 4);                // Data termination
+        ProAud.processCycles(2000, 2700);             // End sync
         break;
-    case 2: // MPF-1
-        // Sync sequence
-        ProAud.processCycles(1000, 4000);
-        // Program number
-        ProAud.encodeByteMPF(progNumber & 0xFF); // Low Byte
-        ProAud.encodeByteMPF(progNumber >> 8);   // High Byte
-        // Memory start address
-        ProAud.encodeByteMPF((startAddress & 0xFF));
+    case 2:                                           // MPF-1
+        ProAud.processCycles(1000, 4000);             // Sync sequence
+        ProAud.encodeByteMPF(progNumber & 0xFF);      // Program number (low byte)
+        ProAud.encodeByteMPF(progNumber >> 8);        // Program number (high byte)
+        ProAud.encodeByteMPF((startAddress & 0xFF));  // Memory start address
         ProAud.encodeByteMPF((startAddress >> 8));
-        // Memory end address
-        ProAud.encodeByteMPF((endAddress & 0xFF));
+        ProAud.encodeByteMPF((endAddress & 0xFF));    // Memory end address
         ProAud.encodeByteMPF((endAddress >> 8));
-        // Checksum calculation
-        // CheckSum8 Modulo 256
-        chksum = (progNumber & 0xFF) + (progNumber >> 8) + (startAddress & 0xFF) + (startAddress >> 8) + (endAddress & 0xFF) + (endAddress >> 8);
+        chksum = (progNumber & 0xFF) +                // Checksum calculation (CheckSum8 Modulo 256)
+                 (progNumber >> 8) +
+                 (startAddress & 0xFF) +
+                 (startAddress >> 8) +
+                 (endAddress & 0xFF) +
+                 (endAddress >> 8);
         ProAud.encodeByteMPF(chksum);
-        // Middle sync
-        ProAud.processCycles(2000, 4000);
-        // Programm data
-        for (int i = 0; i < numberOfBytes; i++) {
+        ProAud.processCycles(2000, 4000);             // Middle sync
+        for (int i = 0; i < numberOfBytes; i++) {     // Programm data
             ProAud.encodeByteMPF(hexFiHa.getData(i));
         }
-        // End sync
-        ProAud.processCycles(2000, 4000);
+        ProAud.processCycles(2000, 4000);             // End sync
         break;
-    case 3: // KIM-1
-        // Sync sequence
-        for (int i = 0; i < 100; i++) {
+    case 3:                                           // KIM-1
+        for (int i = 0; i < 100; i++) {               // Sync sequence
             ProAud.encodeByteKIM1(0x16);
         }
         ProAud.encodeByteKIM1(0x2A);
-        // Program number
-        ProAud.encodeHexKIM1(progNumber); // Low Byte
-        // Memory start address
-        ProAud.encodeHexKIM1((startAddress & 0xFF));
+        ProAud.encodeHexKIM1(progNumber);             // Program number (low byte)
+        ProAud.encodeHexKIM1((startAddress & 0xFF));  // Memory start address
         ProAud.encodeHexKIM1((startAddress >> 8));
-        // Memory end address
-        ProAud.encodeHexKIM1((endAddress & 0xFF));
+        ProAud.encodeHexKIM1((endAddress & 0xFF));    // Memory end address
         ProAud.encodeHexKIM1((endAddress >> 8));
-        // Programm data
-        for (int i = 0; i < numberOfBytes; i++) {
+        for (int i = 0; i < numberOfBytes; i++) {     // Programm data
             ProAud.encodeHexKIM1(hexFiHa.getData(i));
             checksumKIM += hexFiHa.getData(i);
         }
-        // Data termination
-        ProAud.encodeByteKIM1(0x2F);
-        // Checksum calculation
-        // CheckSum8 Modulo 256
-        checksumKIM = checksumKIM + progNumber + (startAddress & 0xFF) + (startAddress >> 8) + (endAddress & 0xFF) + (endAddress >> 8) - 1;
+        ProAud.encodeByteKIM1(0x2F);                  // Data termination
+        checksumKIM = checksumKIM +                   // Checksum calculation (CheckSum8 Modulo 256)
+                      progNumber +
+                      (startAddress & 0xFF) +
+                      (startAddress >> 8) +
+                      (endAddress & 0xFF) +
+                      (endAddress >> 8) - 1;
         ProAud.encodeByteKIM1(checksumKIM & 0x00FF);
         ProAud.encodeByteKIM1(checksumKIM & 0xFF00);
-        // End sync
-        ProAud.encodeByteKIM1(0x04);
+        ProAud.encodeByteKIM1(0x04);                  // End sync
         ProAud.encodeByteKIM1(0x04);
         break;
-    case 4: // LC-80
-        // Sync sequence
-        ProAud.processCycles(1000, 4000);
-        // Program number
-        ProAud.encodeByteLC80(progNumber & 0xFF); // Low Byte
-        ProAud.encodeByteLC80(progNumber >> 8);   // High byte
-        // Memory start address
-        ProAud.encodeByteLC80((startAddress & 0xFF));
+    case 4:                                           // LC-80
+        ProAud.processCycles(1000, 4000);             // Sync sequence
+        ProAud.encodeByteLC80(progNumber & 0xFF);     // Program number (low byte)
+        ProAud.encodeByteLC80(progNumber >> 8);       // Program number (high byte)
+        ProAud.encodeByteLC80((startAddress & 0xFF)); // Memory start address
         ProAud.encodeByteLC80((startAddress >> 8));
-        // Memory end address
-        ProAud.encodeByteLC80((endAddress & 0xFF));
+        ProAud.encodeByteLC80((endAddress & 0xFF));   // Memory end address
         ProAud.encodeByteLC80((endAddress >> 8));
-        // Checksum calculation
-        // CheckSum8 Modulo 256
-        chksum = (progNumber & 0xFF) + (progNumber >> 8) + (startAddress & 0xFF) + (startAddress >> 8) + (endAddress & 0xFF) + (endAddress >> 8);
+        chksum = (progNumber & 0xFF) +                // Checksum calculation (CheckSum8 Modulo 256)
+                 (progNumber >> 8) +
+                 (startAddress & 0xFF) +
+                 (startAddress >> 8) +
+                 (endAddress & 0xFF) +
+                 (endAddress >> 8);
         ProAud.encodeByteLC80(chksum);
-        // Middle sync
-        ProAud.processCycles(2000, 4000);
-        // Programm data
-        for (int i = 0; i < numberOfBytes; i++) {
+        ProAud.processCycles(2000, 4000);             // Middle sync
+        for (int i = 0; i < numberOfBytes; i++) {     // Programm data
             ProAud.encodeByteLC80(hexFiHa.getData(i));
         }
-        // End sync
-        ProAud.processCycles(2000, 4000);
+        ProAud.processCycles(2000, 4000);             // End sync
         break;
     default:
-        std::cout << "\nError: Wrong argument for parameter /p!\n";
+        std::cout << "\nError: Wrong argument for parameter -p\n";
         exit(1);
     }
 
@@ -276,12 +252,9 @@ int main(int argc, char* argv[]) {
     std::cout << "  Audio duration:    " << std::dec << audioDuration << " s\n";
 
     if(!noQuery) std::cout << "\nTo start transfer press enter...";
-    while (!noQuery && (getchar() != 10))
-    {
-    }
+    while (!noQuery && (getchar() != 10)){}
 
-    if (noPlayAudio == false) {
-        // Transfer data
+    if (noPlayAudio == false) {                       // Transfer data
         std::cout << "\nTransfering audio file...\n\n";
         std::thread t1(PlayData);
         wavFiHa.transferData(audioDuration);

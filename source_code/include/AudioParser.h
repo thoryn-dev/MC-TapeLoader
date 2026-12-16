@@ -5,12 +5,9 @@
 #include <iostream>
 #include <fstream>
 #include <cstdint>
-
 #include <chrono>
 #include <thread>
 #include <cmath>
-
-#include "AudioParser.h"
 
 //---------------------------------------------------------------------------------
 // wavFileHandling

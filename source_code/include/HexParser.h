@@ -2,7 +2,6 @@
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
 #pragma once
-
 #include <iostream>
 #include <fstream>
 #include <vector>
