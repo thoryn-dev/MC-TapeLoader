@@ -31,9 +31,9 @@ Work is still in progress. 👨🏻‍💻
 - **Verschiedene Übertragungswege:** Es kann eine `*.WAV` Datei ausgegeben werden oder das Programm direkt über die `Soundkarte` übertragen werden.
 - **Unterstütze Plattformen:**
     - Profi-5E
-    - KIM-1
-    - MPF-1
-    - LC-80
+    - KIM-1 (experimentell)
+    - MPF-1 (experimentell)
+    - LC-80 (experimentell)
 
 ## ⚙️ Benutzung
 
@@ -60,7 +60,7 @@ Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch b
                           2 = MPF-1
                           3 = KIM-1
                           4 = LC-80
--n, --number            Programm Nummer, die mitgesendet wird (notwendig bei einigen Plattformen)
+-p, --programnumber     Programm Nummer, die mitgesendet wird (notwendig bei einigen Plattformen)
 -s, --samplerate        Abtastrate für die WAV Ausgabedatei
                            44100 kHz
                            48000 kHz (standard)

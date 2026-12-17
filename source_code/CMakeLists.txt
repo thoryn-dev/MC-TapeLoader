@@ -15,9 +15,10 @@ add_executable(TapeLoader
     src/AudioParser.cpp
     src/HexParser.cpp
     src/CmdLinePara.cpp
+    src/Helper.cpp
 )
 
-# Macht den Ordner "include" für alle #include "..." Aufrufe bekannt
+# Makes the "include" folder known to all #include "..." calls
 target_include_directories(TapeLoader PRIVATE include)
 
 if(WIN32)

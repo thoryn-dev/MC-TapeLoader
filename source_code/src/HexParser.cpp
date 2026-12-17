@@ -42,12 +42,12 @@ bool hexFileHandler::readRecord() {
     while (getline(hexFile, asciiRowData)) {
         ++lineNumber;
 
-        // Windows-CR am Zeilenende entfernen
+        // Remove Windows CR at the end of the line
         if (!asciiRowData.empty() && asciiRowData.back() == '\r') {
             asciiRowData.pop_back();
         }
 
-        // Leere Zeilen überspringen
+        // Skip blank lines
         if (asciiRowData.empty()) {
             continue;
         }
@@ -78,7 +78,7 @@ bool hexFileHandler::readRecord() {
             return false;
         }
 
-        // Prüfen, ob Byte-Anzahl zur Zeilenlänge passt
+        // Check if the number of bytes matches the line length
         uint8_t declaredDataBytes = rowData[0];
         if (byteCountTotal != static_cast<size_t>(declaredDataBytes) + 5) {
             std::cout << "Error: Byte count mismatch in line " << lineNumber << "\n";
@@ -96,7 +96,7 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
 
     if (!readRecord()) {
         if (hexFile.eof()) {
-            // Falls eine HEX-Datei ohne expliziten :...01... EOF-Record endet
+            // If a HEX file ends without an explicit :...01... EOF record
             endOfFile = true;
             return true;
         }

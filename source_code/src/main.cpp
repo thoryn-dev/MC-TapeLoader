@@ -7,117 +7,47 @@
 #endif
 
 #include <thread>
+#include <stdio.h>
 #include "AudioParser.h"
 #include "HexParser.h"
 #include "CmdLinePara.h"
+#include "Helper.h"
 
 // Miscellaneous variables
 const std::string Version = "1.2.0 beta";
 const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
 
 // Variables for configuration
-int sampleRate = 48000, bitDepth = 8;     // Audio format configuration
-int selPlatform = 1, progNumber = 1;      // Program configuration
-bool noPlayAudio = false, noQuery = false;
+int sampleRate = 0,     // Audio format configuration
+    bitDepth = 0,    
+    selPlatform = 0,    // Program configuration
+    progNumber = 0;      
+bool PlayAudio = false,
+     noQuery = false;
 uint8_t chksum = 0;
 uint16_t checksumKIM = 0;
 
-/*
-struct sPlatform {
-    int Number;
-    int falseFreqency0;
-    int falseFreqency1;
-    int pattern0;
-    int pattern1;
-    int falseCycle1;
-    int falseCycle2;
-    int trueFreqency1;
-    int trueFreqency2;
-    int trueCycle1;
-    int trueCycle2;
-    string Name;
-};
-*/
-
-void PlayData() {
-#ifdef _WIN32
-    PlaySoundW(TEXT("data_out.wav"), NULL, SND_SYNC);
-#else
-    int result = std::system("aplay -q data_out.wav");
-    (void)result; // verhindert eine Compiler-Warnung wegen ungenutzter Variable
-#endif
-}
-
-void printHelp(){
-    std::cout << R"(
-Use of command line parameter: TapeLoader [OPTIONS]
-
-Some parameters have default values if they are not specified. The default
-values are marked in the options list.
-
-Options:
-  -i, --inputfile <FILE>  Path to HEX input file
-  -t, --target            Select the target microcomputer platform
-                            1 = Profi-5E/50E (default)
-                            2 = MPF-1
-                            3 = KIM-1
-                            4 = LC-80
-  -n, --number            Program number
-  -s, --samplerate        Sample rate for WAV output file
-                             44100 kHz
-                             48000 kHz (default)
-                             96000 kHz
-                            192000 kHz
-  -r, --resolution        Resolution for WAV output file
-                             8 bit (default)
-                            16 bit
-                            24 bit
-                            32 bit
-  -a, --audioout          Playback WAV file direct on soundcard
-                          audio output
-  -d, --directout         Start audio output without confirmation
-  -h, --help              Displays this help and exits the program
-  -v, --version           Shows the actual version and exits the program
-
-Example:
-  TapeLoader -t 3 -n 1 -s 48000 -r 8 -d -i data.hex
-
-)";
-}
-
-void printVersion(){
-    std::cout << R"(
-TapeLoader 1.2.0 beta
-Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
-License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
-This is free software: you are free to change and redistribute it.
-There is NO WARRANTY, to the extent permitted by law.
-
-Source code: https://github.com/thoryn-dev/MC-TapeLoader
-
-)";
-}
-
 int main(int argc, char* argv[]) {
 
-    CommandLine CmdLine(argc, argv);                            // Process command line parameter
+    CommandLine CmdLine(argc, argv); // Process command line parameter
 
-    if (CmdLine.checkCommand<bool>("-h") == true) {             // Shows help text on terminal
+    bool test = false;
+    if (CmdLine.checkCommand({"-h", "--help"}, test, false) == CommandLine::CheckCommandStatus::ValueValid) { // Shows help text on terminal
         printHelp();
         return 0;
     }
     
-    if (CmdLine.checkCommand<bool>("-v") == true) {             // Shows version text on terminal
+    if (CmdLine.checkCommand({"-v", "--version"}, test, false) == CommandLine::CheckCommandStatus::ValueValid) { // Shows version text on terminal
         printVersion();
         return 0;
     }
    
-    sampleRate = CmdLine.checkCommand<int>("-s");                // Set audio sample rate
-    bitDepth = CmdLine.checkCommand<int>("-r");                  // Set audio resolution
-    selPlatform = CmdLine.checkCommand<int>("-t");               // Select target platform
-    progNumber = CmdLine.checkCommand<int>("-n");                // Set program ID
-    noPlayAudio = !CmdLine.checkCommand<bool>("-a");             // Only create *.WAV without playing
-    noQuery = (CmdLine.checkCommand<bool>("-d") || noPlayAudio); // Start playing audio without query
+    CmdLine.checkCommand({"-s", "--samplerate"},sampleRate, 48000); // Set audio sample rate
+    CmdLine.checkCommand({"-r", "--resolution"}, bitDepth, 8);      // Set audio resolution
+    CmdLine.checkCommand({"-t", "--target"}, selPlatform, 1);       // Select target platform
+    CmdLine.checkCommand({"-p", "--programnumber"}, progNumber, 1); // Set program ID
+    CmdLine.checkCommand({"-a", "--audioout"}, PlayAudio, false);   // Only create *.WAV without playing
+    CmdLine.checkCommand({"-d", "--directout"}, noQuery, false);    // Start playing audio without query
 
     // Start screen and license notice
     std::cout << "TapeLoader Version: " << Version << "\n\n";
@@ -246,15 +176,17 @@ int main(int argc, char* argv[]) {
         exit(1);
     }
 
-    // Close .wav file
+    // Close *.WAV file
     wavFiHa.closeFile();
     int audioDuration = wavFiHa.getDuration();
     std::cout << "  Audio duration:    " << std::dec << audioDuration << " s\n";
 
-    if(!noQuery) std::cout << "\nTo start transfer press enter...";
-    while (!noQuery && (getchar() != 10)){}
 
-    if (noPlayAudio == false) {                       // Transfer data
+    // Transfer data via soundcard
+    if (PlayAudio == true) {
+        if(!noQuery) std::cout << "\nTo start transfer press enter...";
+        while (!noQuery && (getchar() != 10)){}
+
         std::cout << "\nTransfering audio file...\n\n";
         std::thread t1(PlayData);
         wavFiHa.transferData(audioDuration);

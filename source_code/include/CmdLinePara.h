@@ -2,49 +2,24 @@
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
 #pragma once
-#include <iostream>
 #include <string>
 #include <cstdint>
+#include <string_view>
+#include <initializer_list>
 
 class CommandLine {
-
-	int argumentCount, lastCommand = 0;
-	char** argumentString;
-
 public:
+	enum class CheckCommandStatus : uint8_t {
+        ValueValid 			 = 0,
+		ValueInvalid         = 1,
+	    NoArgument			 = 2
+    };
 	CommandLine(int, char**);
-	int getNumberOfCommands();
-
-	template <typename T>
-    T checkCommand(const std::string&) const = delete;
+	int getNumberOfCommands() const;
+    CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, bool&, bool = false);
+	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, int&, int = 0);
+	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, std::string&, std::string_view = "");
+private:
+	int argumentCount = 0;
+	char** argumentString;
 };
-
-template<>
-inline int CommandLine::checkCommand<int>(const std::string& identifier) const {
-	for (uint16_t parameterIndex = 1; parameterIndex < argumentCount; parameterIndex++) {
-		if (argumentString[parameterIndex] == identifier){
-			return std::stoi(argumentString[parameterIndex + 1]);
-		}
-	}
-	return 0;
-}
-
-template<>
-inline bool CommandLine::checkCommand<bool>(const std::string& identifier) const {
-	for (uint16_t parameterIndex = 1; parameterIndex < argumentCount; parameterIndex++) {
-		if (argumentString[parameterIndex] == identifier){
-			return true;
-		}
-	}
-	return false;
-}
-
-template<>
-inline std::string CommandLine::checkCommand<std::string>(const std::string& identifier) const {
-	for (uint16_t parameterIndex = 1; parameterIndex < argumentCount; parameterIndex++) {
-		if (argumentString[parameterIndex] == identifier){
-			return argumentString[parameterIndex + 1];
-		}
-	}
-	return "";
-}
