@@ -87,12 +87,9 @@ I will try to document the individual transfer protocols in detail, especially t
 ## 🐞 Known Bugs and Missing Features
 
 - (Bug) Programs with segmented memory addresses cannot be loaded.
-- (Bug) The program does not check command-line parameters for validity. Incorrect parameters can cause a crash.
 - (Missing Feature) The program currently uses the fixed filename `data.hex`, and the file must be located in the same directory as TapeLoader.
 - (Missing Feature) The program always outputs the audio file to the same directory with the fixed name `data_out.wav`.
 - (Missing Feature) The checksum calculation for the HEX file cannot be disabled, for example, to load manually modified files.
-- (Missing Feature) No default values ​​are used for command-line parameters. This means that all parameters that pass a value must be specified when calling the program.
-- (Missing Feature) Verbose command-line parameters such as `--samplerate` are not recognized.
 
 ## 🛣️ Roadmap
 

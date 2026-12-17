@@ -87,12 +87,9 @@ Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation fe
 ## 🐞 Bekannte Fehler und fehlende Funktionen
 
 - (Bug) Kein Laden von Programmen mit segmentierten Speicheradressen möglich.
-- (Bug) Das Programm überprüft die Kommandozeilen-Parameter nicht auf Plausibilität. Falsche Parameter können zum Absturz führen.
 - (fehlende Funktion) Das Programm benutzt momentan fest den Dateiname `data.hex` und die Datei muss im gleichen Verzeichnis wie TapeLoader liegen.
 - (fehlende Funktion) Das Programm gibt die Audiodatei immer im selben Verzeichnis mit dem festen Namen `data_out.wav` aus.
 - (fehlende Funktion) Die Prüfsummenauswertung für die HEX-Datei lässt sich nicht ausschalten, um z.B. manuell geänderte Dateien zu laden.
-- (fehlende Funktion) Es werden keine Standardwerte für Kommandozeilen-Parameter verwendet. Das heißt es müssen alle Parameter, die einen Wert übergeben beim Aufruf angegeben werden.
-- (fehlende Funktion) Es werden keine ausführlichen Kommandozeilen-Parameter wie `--samplerate` erkannt.
 
 ## 🛣️ Roadmap
 
