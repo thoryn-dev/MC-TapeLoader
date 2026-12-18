@@ -48,7 +48,7 @@ An das Programm können Kommandozeilen-Parameter übergeben werden um das verhal
 Ein Beispiel für den korrekten Aufruf:
 
 ```text
-~$ ./TapeLoader -t 1 -s 48000 -r 8 -a
+~$ ./TapeLoader -i program.hex -t 1 -s 48000 -r 8 -a
 ```
 
 Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch bereits geplante Parameter mit aufgeführt aber entsprechend gekennzeichnet.
@@ -57,11 +57,12 @@ Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch b
 -i, --inputfile <FILE>  Pfad zur HEX-Datei
 -o, --outputfile <FILE> Pfad zur WAV-Datei
 -t, --target            Wählt die Zielplattform aus, an die übertragen werden soll
-                          1 = Profi-5E/50E (standard)
-                          2 = MPF-1
-                          3 = KIM-1
-                          4 = LC-80
--p, --programnumber     Programm Nummer, die mitgesendet wird (notwendig bei einigen Plattformen)
+                          0 = Profi-5E/50E (standard)
+                          1 = MPF-1
+                          2 = KIM-1
+                          3 = LC-80
+-p, --programnumber     Programm Nummer, die mitgesendet wird
+                        (notwendig bei einigen Plattformen)
 -s, --samplerate        Abtastrate für die WAV Ausgabedatei
                            44100 kHz
                            48000 kHz (standard)

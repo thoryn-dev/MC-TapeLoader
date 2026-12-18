@@ -48,7 +48,7 @@ Command-line parameters can be passed to the program to control its behavior. Us
 An example of the correct call:
 
 ```text
-~$ ./TapeLoader -t 1 -s 48000 -r 8 -a
+~$ ./TapeLoader -i program.hex -t 1 -s 48000 -r 8 -a
 ```
 
 Here are all parameters listed with their possible values. Already planned parameters are also listed but are marked accordingly.
@@ -57,11 +57,12 @@ Here are all parameters listed with their possible values. Already planned param
 -i, --inputfile <FILE>  Path to the HEX file 
 -o, --outputfile <FILE> Path to the WAV file 
 -t, --target            Select the target platform to which the data should be transferred
-                          1 = Profi-5E/50E (default)
-                          2 = MPF-1
-                          3 = KIM-1
-                          4 = LC-80
--p, --programnumber     Program number that is sent along with the data (necessary for some platforms)
+                          0 = Profi-5E/50E (default)
+                          1 = MPF-1
+                          2 = KIM-1
+                          3 = LC-80
+-p, --programnumber     Program number that is sent along with the data
+                        (necessary for some platforms)
 -s, --samplerate        Sample rate for the WAV output file
                            44100 kHz
                            48000 kHz (default)
