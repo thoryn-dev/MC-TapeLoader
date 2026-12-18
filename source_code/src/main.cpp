@@ -227,7 +227,7 @@ int main(int argc, char* argv[]) {
         while (!noQuery && (getchar() != 10)){}
 
         std::cout << "\nTransfering audio file...\n\n";
-        std::thread t1(PlayData);
+        std::thread t1(PlayData, outputFilePath);
         wavFiHa.transferData(audioDuration);
         t1.join();
     }

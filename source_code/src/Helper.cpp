@@ -51,11 +51,12 @@ Source code: https://github.com/thoryn-dev/MC-TapeLoader
 )";
 }
 
-void PlayData() {
+void PlayData(const std::string path) {
     #ifdef _WIN32
-        PlaySoundW(TEXT("data_out.wav"), NULL, SND_SYNC);
+        PlaySoundW(TEXT(path), NULL, SND_SYNC);
     #else
-        int result = std::system("aplay -q data_out.wav");
+        std::string playCommand = "aplay -q " + path;
+        int result = std::system(playCommand.c_str());
         (void)result; // verhindert eine Compiler-Warnung wegen ungenutzter Variable
     #endif
 }

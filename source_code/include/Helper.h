@@ -3,4 +3,4 @@
 
 void printHelp();
 void printVersion();
-void PlayData();
+void PlayData(const std::string path);
