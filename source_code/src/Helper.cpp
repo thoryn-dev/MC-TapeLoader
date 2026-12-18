@@ -8,12 +8,11 @@ Some parameters have default values if they are not specified. The default
 values are marked in the options list.
 
 Options:
-  -i, --inputfile <FILE>  Path to HEX input file
   -t, --target            Select the target microcomputer platform
-                            1 = Profi-5E/50E (default)
-                            2 = MPF-1
-                            3 = KIM-1
-                            4 = LC-80
+                            0 = Profi-5E/50E (default)
+                            1 = MPF-1
+                            2 = KIM-1
+                            3 = LC-80
   -p, --programnumber     Program number
   -s, --samplerate        Sample rate for WAV output file
                              44100 kHz
@@ -32,7 +31,7 @@ Options:
   -v, --version           Shows the actual version and exits the program
 
 Example:
-  TapeLoader -t 3 -n 1 -s 48000 -r 8 -d -i data.hex
+  TapeLoader -t 2 -n 1 -s 48000 -r 8 -d
 
 )";
 }

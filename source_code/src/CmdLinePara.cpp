@@ -4,69 +4,73 @@
 #include "CmdLinePara.h"
 
 // Constructor
-CommandLine::CommandLine(int argc, char** argv) : argumentCount(argc), argumentString(argv) {
-
+CommandLine::CommandLine(int argc, char** argv) : parameterCount(argc), parameterString(argv) {
+	parameterProcessed = parameterCount - 1;
 }
 
 int CommandLine::getNumberOfCommands() const {
-	return argumentCount - 1;
+	return parameterCount - 1;
 }
 
 
 // Function overloading
-CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, bool& value, const bool defaultValue){
-	for (int argumentIndex = 1; argumentIndex < argumentCount; argumentIndex++) {
+CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, bool& value){
+	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)
 		{
-			if (argumentString[argumentIndex] == id){
-				value = !defaultValue;
+			if (parameterString[parameterIndex] == id){
+				value = !value;
+				parameterProcessed--;
 				return CommandLine::CheckCommandStatus::ValueValid;
 			}
 		}
 	}
-	value = defaultValue;
-	return CommandLine::CheckCommandStatus::NoArgument;
+	return CommandLine::CheckCommandStatus::NoParameter;
 }
 
-CommandLine::CheckCommandStatus CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, int& value, const int defaultValue){
-	for (int argumentIndex = 1; argumentIndex < argumentCount; argumentIndex++) {
+CommandLine::CheckCommandStatus CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, int& value){
+	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)
 		{
-			if (argumentString[argumentIndex] == id){
+			if (parameterString[parameterIndex] == id){
 				// Auswertung prüfen
-				if (argumentIndex + 1 >= argumentCount) {
-					value = defaultValue;
+				if (parameterIndex + 1 >= parameterCount) {
     				return CheckCommandStatus::ValueInvalid;
 				}
 				try {
-					value = std::stoi(argumentString[argumentIndex + 1]);
+					value = std::stoi(parameterString[parameterIndex + 1]);
+					parameterProcessed = parameterProcessed - 2;
 					return CheckCommandStatus::ValueValid;
 				}
 				catch (...) {
-					value = defaultValue;
 					return CheckCommandStatus::ValueInvalid;
 				}				
 			}
 		}
 	}
-	value = defaultValue;
-	return CommandLine::CheckCommandStatus::NoArgument;
+	return CommandLine::CheckCommandStatus::NoParameter;
 }
 
-CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, std::string& value, std::string_view defaultValue){
-	for (int argumentIndex = 1; argumentIndex < argumentCount; argumentIndex++) {
+CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, std::string& value){
+	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)
 		{
-			if (argumentString[argumentIndex] == id){
-				if (argumentIndex + 1 >= argumentCount) {
-					value = defaultValue;
+			if (parameterString[parameterIndex] == id){
+				if (parameterIndex + 1 >= parameterCount) {
     				return CheckCommandStatus::ValueInvalid;
 				}
-				value = argumentString[argumentIndex + 1];
+				value = parameterString[parameterIndex + 1];
+				parameterProcessed = parameterProcessed - 2;
 				return CommandLine::CheckCommandStatus::ValueValid;
 			}
 		}
 	}
-	value = defaultValue;
-	return CommandLine::CheckCommandStatus::NoArgument;
+	return CommandLine::CheckCommandStatus::NoParameter;
+}
+
+bool CommandLine::getRemainingCommand() const {
+	if (parameterProcessed == 0) {
+		return false;
+	}
+	return true;	
 }

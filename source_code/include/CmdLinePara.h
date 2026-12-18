@@ -12,14 +12,16 @@ public:
 	enum class CheckCommandStatus : uint8_t {
         ValueValid 			 = 0,
 		ValueInvalid         = 1,
-	    NoArgument			 = 2
+	    NoParameter		 = 2
     };
 	CommandLine(int, char**);
 	int getNumberOfCommands() const;
-    CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, bool&, bool = false);
-	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, int&, int = 0);
-	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, std::string&, std::string_view = "");
+    CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, bool&);
+	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, int&);
+	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, std::string&);
+	bool getRemainingCommand() const;
 private:
-	int argumentCount = 0;
-	char** argumentString;
+	int parameterCount = 0;
+	int parameterProcessed = 0;
+	char** parameterString;
 };
