@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 ## [Unreleased]
 
 ### Added
+- add command line parameter -i to choose input filename and path
+- add command line parameter -o to choose output filename and path
 - add validation check for command line parameters
 - add support for long names in command-line parameters.
 - add help text output on terminal with parameter '-h'

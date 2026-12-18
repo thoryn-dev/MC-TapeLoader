@@ -8,6 +8,8 @@ Some parameters have default values if they are not specified. The default
 values are marked in the options list.
 
 Options:
+  -i, --inputfile <FILE>  Path to HEX input file
+  -o, --outputfile <FILE> Path to WAV output file
   -t, --target            Select the target microcomputer platform
                             0 = Profi-5E/50E (default)
                             1 = MPF-1

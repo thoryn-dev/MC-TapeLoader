@@ -14,7 +14,7 @@
 // parameter 2 - audio sample rate
 // parameter 3 - audio bit depth
 //
-wavFileHandler::wavFileHandler(std::ofstream& file, int rate, int depth) : audioFile(file), sampleRate(rate), bitDepth(depth) {
+wavFileHandler::wavFileHandler(std::ofstream& file, const std::string path, int rate, int depth) : audioFile(file), sampleRate(rate), bitDepth(depth) {
     prePosData = 0;
     postPosData = 0;
     blockAlign = bitDepth / 8;
@@ -28,7 +28,11 @@ wavFileHandler::wavFileHandler(std::ofstream& file, int rate, int depth) : audio
         maxByteValue = pow(2, bitDepth) / 2 - 1;   // Other resolutions uses signed range
         minByteValue = pow(2, bitDepth) / -2;
     }
-    audioFile.open("data_out.wav", std::ios::binary);   // Open .wav file
+    audioFile.open(path, std::ios::binary);   // Open .wav file
+    if (!audioFile.is_open()) {
+        std::cerr << "Error: Could not output WAV file or path does not exist!\n";
+        exit(1);
+    }
 }
 
 void wavFileHandler::configFile() {

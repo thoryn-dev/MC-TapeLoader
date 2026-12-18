@@ -28,7 +28,7 @@ Work is still in progress. 👨🏻‍💻
 
 - **Lightweight C++ Program:** Operable via the command line
 - **Multiple Transfer Protocols:** Platform selection via command-line parameters
-- **Flexible Output Options:** Export as a `*.WAV` file or transmit the program directly via the `sound card`
+- **Flexible Output Options:** Export as a `WAV` file or transmit the program directly via the `sound card`
 - **Supported Platforms:**
     - Profi-5E
     - KIM-1 (experimental)
@@ -54,7 +54,8 @@ An example of the correct call:
 Here are all parameters listed with their possible values. Already planned parameters are also listed but are marked accordingly.
 
 ```text
--i, --inputfile <FILE>  Path to the HEX file (in the future)
+-i, --inputfile <FILE>  Path to the HEX file 
+-o, --outputfile <FILE> Path to the WAV file 
 -t, --target            Select the target platform to which the data should be transferred
                           1 = Profi-5E/50E (default)
                           2 = MPF-1
@@ -87,8 +88,6 @@ I will try to document the individual transfer protocols in detail, especially t
 ## 🐞 Known Bugs and Missing Features
 
 - (Bug) Programs with segmented memory addresses cannot be loaded.
-- (Missing Feature) The program currently uses the fixed filename `data.hex`, and the file must be located in the same directory as TapeLoader.
-- (Missing Feature) The program always outputs the audio file to the same directory with the fixed name `data_out.wav`.
 - (Missing Feature) The checksum calculation for the HEX file cannot be disabled, for example, to load manually modified files.
 
 ## 🛣️ Roadmap

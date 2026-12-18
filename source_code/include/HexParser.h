@@ -22,7 +22,7 @@ class hexFileHandler {
     bool hasStartAddr = false;
 
 public:
-    explicit hexFileHandler(std::ifstream&);
+    explicit hexFileHandler(std::ifstream&, const std::string);
     bool readRecord();
     bool parseRecord(bool& endOfFile);
     bool verifyChecksum() const;

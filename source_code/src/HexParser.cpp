@@ -3,10 +3,10 @@
 
 #include "HexParser.h"
 
-hexFileHandler::hexFileHandler(std::ifstream& file) : hexFile(file) {
-    hexFile.open("data.hex", std::ios::in);
+hexFileHandler::hexFileHandler(std::ifstream& file, const std::string path) : hexFile(file) {
+    hexFile.open(path, std::ios::in);
     if (!hexFile.is_open()) {
-        std::cout << "Error: could not open hex-file!\n";
+        std::cerr << "Error: Could not open HEX-file or path does not exist!\n";
         exit(1);
     }
 }
@@ -53,13 +53,13 @@ bool hexFileHandler::readRecord() {
         }
 
         if (asciiRowData[0] != ':') {
-            std::cout << "Error: Missing ':' at start of record in line " << lineNumber << "\n";
+            std::cerr << "Error: Missing ':' at start of record in line " << lineNumber << "\n";
             return false;
         }
 
         size_t hexChars = asciiRowData.size() - 1;
         if (hexChars < 10 || (hexChars % 2) != 0) {
-            std::cout << "Error: Invalid hex record length in line " << lineNumber << "\n";
+            std::cerr << "Error: Invalid HEX record length in line " << lineNumber << "\n";
             return false;
         }
 
@@ -74,14 +74,14 @@ bool hexFileHandler::readRecord() {
                 rowData.push_back(static_cast<uint8_t>(val));
             }
         } catch (...) {
-            std::cout << "Error: Invalid hex characters in line " << lineNumber << "\n";
+            std::cerr << "Error: Invalid HEX characters in line " << lineNumber << "\n";
             return false;
         }
 
         // Check if the number of bytes matches the line length
         uint8_t declaredDataBytes = rowData[0];
         if (byteCountTotal != static_cast<size_t>(declaredDataBytes) + 5) {
-            std::cout << "Error: Byte count mismatch in line " << lineNumber << "\n";
+            std::cerr << "Error: Byte count mismatch in line " << lineNumber << "\n";
             return false;
         }
 
@@ -100,12 +100,12 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
             endOfFile = true;
             return true;
         }
-        std::cout << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
+        std::cerr << "Error: No valid dataset found in hex-file at line " << lineNumber << "\n";
         exit(1);
     }
 
     if (!verifyChecksum()) {
-        std::cout << "Error: hex-file checksum error in line " << lineNumber << "\n";
+        std::cerr << "Error: HEX-file checksum error in line " << lineNumber << "\n";
         exit(1);
     }
 

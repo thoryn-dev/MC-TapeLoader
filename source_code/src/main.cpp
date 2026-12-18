@@ -30,6 +30,9 @@ bool PlayAudio = false,
 uint8_t chksum = 0;
 uint16_t checksumKIM = 0;
 
+std::string inputFilePath = "data.hex";
+std::string outputFilePath = "data.wav";
+
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
     if (status == CommandLine::CheckCommandStatus::ValueInvalid) {
         std::cerr << "Error: Invalid or missing value for parameter " << paramName << "!\n";
@@ -47,8 +50,10 @@ int main(int argc, char* argv[]) {
     checkSyntax(CmdLine.checkCommand({"-r", "--resolution"}, bitDepth), "-r / --resolution");         // Set audio resolution
     checkSyntax(CmdLine.checkCommand({"-t", "--target"}, targetPlatform), "-t / --target");           // Select target platform
     checkSyntax(CmdLine.checkCommand({"-p", "--programnumber"}, progNumber), "-p / --programnumber"); // Set program ID
-    checkSyntax(CmdLine.checkCommand({"-a", "--audioout"}, PlayAudio), "-a / --audioout");            // Only create *.WAV without playing
+    checkSyntax(CmdLine.checkCommand({"-a", "--audioout"}, PlayAudio), "-a / --audioout");            // Only create WAV without playing
     checkSyntax(CmdLine.checkCommand({"-d", "--directout"}, noQuery), "-d / --directout");            // Start playing audio without query
+    checkSyntax(CmdLine.checkCommand({"-i", "--inputfile"}, inputFilePath), "-i / --inputfile");      // Path to input hex file
+    checkSyntax(CmdLine.checkCommand({"-o", "--outputfile"}, outputFilePath), "-o / --outputfile");   // Path to output wav file
 
     // Checking whether all parameters have been processed
     if (CmdLine.getRemainingCommand() == true){
@@ -92,7 +97,7 @@ int main(int argc, char* argv[]) {
     // Load hex file
     std::cout << "\nLoad hex-file...\n";
     std::ifstream hexFile;
-    hexFileHandler hexFiHa(hexFile);
+    hexFileHandler hexFiHa(hexFile, inputFilePath);
     hexFiHa.parseFile();
 
     uint16_t dataLength = hexFiHa.getDataType();
@@ -107,7 +112,7 @@ int main(int argc, char* argv[]) {
     // Open audio .wav file
     std::cout << "Open audio file...\n";
     std::ofstream audioFile;
-    wavFileHandler wavFiHa(audioFile, sampleRate, bitDepth);
+    wavFileHandler wavFiHa(audioFile, outputFilePath, sampleRate, bitDepth);
     std::cout << "  Samplerate:        " << sampleRate << " Hz\n";
     std::cout << "  Resolution:        " << bitDepth << " bits\n\n";
     
@@ -211,7 +216,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Close *.WAV file
+    // Close WAV file
     wavFiHa.closeFile();
     int audioDuration = wavFiHa.getDuration();
     std::cout << "  Audio duration:    " << std::dec << audioDuration << " s\n";

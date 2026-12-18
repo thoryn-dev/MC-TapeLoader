@@ -28,7 +28,7 @@ Work is still in progress. 👨🏻‍💻
 
 - **Schlankes C++ Programm:** Bedienbar über die Kommandozeile
 - **Verschiedene Übertragungsprotokolle:** Auswahl der Plattform über Kommandozeilenparameter
-- **Verschiedene Übertragungswege:** Es kann eine `*.WAV` Datei ausgegeben werden oder das Programm direkt über die `Soundkarte` übertragen werden.
+- **Verschiedene Übertragungswege:** Es kann eine `WAV` Datei ausgegeben werden oder das Programm direkt über die `Soundkarte` übertragen werden.
 - **Unterstütze Plattformen:**
     - Profi-5E
     - KIM-1 (experimentell)
@@ -54,7 +54,8 @@ Ein Beispiel für den korrekten Aufruf:
 Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch bereits geplante Parameter mit aufgeführt aber entsprechend gekennzeichnet.
 
 ```text
--i, --inputfile <FILE>  Pfad zur HEX-Datei (zukünftig)
+-i, --inputfile <FILE>  Pfad zur HEX-Datei
+-o, --outputfile <FILE> Pfad zur WAV-Datei
 -t, --target            Wählt die Zielplattform aus, an die übertragen werden soll
                           1 = Profi-5E/50E (standard)
                           2 = MPF-1
@@ -87,8 +88,6 @@ Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation fe
 ## 🐞 Bekannte Fehler und fehlende Funktionen
 
 - (Bug) Kein Laden von Programmen mit segmentierten Speicheradressen möglich.
-- (fehlende Funktion) Das Programm benutzt momentan fest den Dateiname `data.hex` und die Datei muss im gleichen Verzeichnis wie TapeLoader liegen.
-- (fehlende Funktion) Das Programm gibt die Audiodatei immer im selben Verzeichnis mit dem festen Namen `data_out.wav` aus.
 - (fehlende Funktion) Die Prüfsummenauswertung für die HEX-Datei lässt sich nicht ausschalten, um z.B. manuell geänderte Dateien zu laden.
 
 ## 🛣️ Roadmap

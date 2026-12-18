@@ -21,7 +21,7 @@ class wavFileHandler {
     int maxByteValue, minByteValue;
     uint32_t byteRate;
 public:
-    wavFileHandler(std::ofstream&, int, int);
+    wavFileHandler(std::ofstream&, const std::string, int, int);
     void configFile();
     void writeToFile(int, int);
     void closeFile();
