@@ -7,7 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(MSVC)
     add_compile_options(/W4)
 else()
-    add_compile_options(-Wall -Wextra -Wpedantic)
+    #add_compile_options(-Wall -Wextra -Wpedantic)
+    # Parameter -ldl -lpthread and -lm necessary for miniaudio library
+    add_compile_options(-Wall -Wextra -Wpedantic -ldl -lpthread -lm)
 endif()
 
 add_executable(TapeLoader

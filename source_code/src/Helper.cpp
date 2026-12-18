@@ -32,6 +32,10 @@ Options:
   -h, --help              Displays this help and exits the program
   -v, --version           Shows the actual version and exits the program
 
+If no input or output file is specified, the default names data.hex and
+data.wav are used. data.hex must be located in the same directory
+as TapeLoader.
+
 Example:
   TapeLoader -t 2 -n 1 -s 48000 -r 8 -d
 
@@ -49,14 +53,4 @@ There is NO WARRANTY, to the extent permitted by law.
 Source code: https://github.com/thoryn-dev/MC-TapeLoader
 
 )";
-}
-
-void PlayData(const std::string path) {
-    #ifdef _WIN32
-        PlaySoundW(TEXT(path), NULL, SND_SYNC);
-    #else
-        std::string playCommand = "aplay -q " + path;
-        int result = std::system(playCommand.c_str());
-        (void)result; // verhindert eine Compiler-Warnung wegen ungenutzter Variable
-    #endif
 }

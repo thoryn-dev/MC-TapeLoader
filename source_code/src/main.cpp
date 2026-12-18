@@ -1,24 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
-#ifdef _WIN32
-#include <windows.h>
-#pragma comment(lib, "winmm.lib")
-#endif
+#define MINIAUDIO_IMPLEMENTATION
 
 #include <thread>
 #include <stdio.h>
+
 #include "AudioParser.h"
 #include "HexParser.h"
 #include "CmdLinePara.h"
 #include "Helper.h"
+#include "miniaudio.h"
 
 // Miscellaneous variables
 const std::string Version = "1.2.0 beta";
 const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
 
 // Variables for configuration initialized with default values
-int sampleRate = 48000,     // Audio format configuration
+int sampleRate = 48000,    // Audio format configuration
     bitDepth = 8,    
     targetPlatform = 0,    // Program configuration
     progNumber = 1;      
@@ -33,6 +32,7 @@ uint16_t checksumKIM = 0;
 std::string inputFilePath = "data.hex";
 std::string outputFilePath = "data.wav";
 
+// Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
     if (status == CommandLine::CheckCommandStatus::ValueInvalid) {
         std::cerr << "Error: Invalid or missing value for parameter " << paramName << "!\n";
@@ -40,9 +40,26 @@ auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view p
     }
 };
 
+// Callback function for miniaudio library
+void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
+    ma_decoder* pDecoder = (ma_decoder*)pDevice->pUserData;
+    if (pDecoder == NULL) {
+        return;
+    }
+    
+    ma_decoder_read_pcm_frames(pDecoder, pOutput, frameCount, NULL);
+    (void)pInput;
+}
+
 int main(int argc, char* argv[]) {
 
-    CommandLine CmdLine(argc, argv); // Process command line parameter
+    // Variable declaration for miniaudio interface and decode
+    ma_result result;
+    ma_decoder decoder;
+    ma_device_config deviceConfig;
+    ma_device device;
+
+    CommandLine CmdLine(argc, argv); // Class instance to process command line parameters
     
     checkSyntax(CmdLine.checkCommand({"-h", "--help"}, showHelp),"-h / --help");                      // Shows help text on terminal
     checkSyntax(CmdLine.checkCommand({"-v", "--version"}, showVersion), "-v / --version");            // Shows version text on terminal
@@ -226,10 +243,44 @@ int main(int argc, char* argv[]) {
         if(!noQuery) std::cout << "\nTo start transfer press enter...";
         while (!noQuery && (getchar() != 10)){}
 
-        std::cout << "\nTransfering audio file...\n\n";
-        std::thread t1(PlayData, outputFilePath);
+        // Initialize audio interface
+        std::cout << "Initialize audio interface...\n";
+
+        result = ma_decoder_init_file(outputFilePath.c_str(), NULL, &decoder);
+        if (result != MA_SUCCESS) {
+            std::cerr << "Could not load output file!\n";
+            return 1;
+        }
+
+        deviceConfig = ma_device_config_init(ma_device_type_playback);
+        deviceConfig.playback.format   = decoder.outputFormat;
+        deviceConfig.playback.channels = decoder.outputChannels;
+        deviceConfig.sampleRate        = decoder.outputSampleRate;
+        deviceConfig.dataCallback      = data_callback;
+        deviceConfig.pUserData         = &decoder;
+
+        if (ma_device_init(NULL, &deviceConfig, &device) != MA_SUCCESS) {
+            std::cerr << "Failed to open playback device!\n";
+            ma_decoder_uninit(&decoder);
+            return 1;
+        }
+
+        // Start audio playback on sound device
+        std::cout << "\nTransfering audio file to target board...\n\n";
+
+        if (ma_device_start(&device) != MA_SUCCESS) {
+            std::cerr << "Failed to start playback device!\n";
+            ma_device_uninit(&device);
+            ma_decoder_uninit(&decoder);
+            return 1;
+        }
+
         wavFiHa.transferData(audioDuration);
-        t1.join();
+        // Clean up audio interface
+        ma_device_uninit(&device);
+        ma_decoder_uninit(&decoder);
+        std::cout << "Audio data transfer successful.\n";
+        return 0;
     }
 
     std::cout << "Done!\n";

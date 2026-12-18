@@ -29,6 +29,7 @@ Work is still in progress. 👨🏻‍💻
 - **Schlankes C++ Programm:** Bedienbar über die Kommandozeile
 - **Verschiedene Übertragungsprotokolle:** Auswahl der Plattform über Kommandozeilenparameter
 - **Verschiedene Übertragungswege:** Es kann eine `WAV` Datei ausgegeben werden oder das Programm direkt über die `Soundkarte` übertragen werden.
+- **Platformunabhängige Audioausgabe:** Durch die Verwendung von [`miniaudio`](https://github.com/mackron/miniaudio) sind keine plattformspezifischen Systemfunktionen für die Ausgabe des Audiostream notwendig.
 - **Unterstütze Plattformen:**
     - Profi-5E
     - KIM-1 (experimentell)
@@ -96,8 +97,7 @@ Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation fe
 Auch wenn ich im Moment nur sporadisch an dem Projekt arbeite gibt es doch ein paar Punkte die ich erreichen will:
 
 - das Programm stückweise bereinigen, gut strukturieren und verbessern
-- das Programm Cross Plattform mit Linux und Windows machen
-- Verwendung einer Bibliothek zur Audioausgabe ohne plattformabhängige Funktionen zu nutzen
+- das Programm Cross Plattform mit Linux und Windows machen (momentan nur unter Linux getestet)
 - eine leichtgewichtige grafische Oberfläche hinzufügen
 - neue Plattformen hinzufügen
 

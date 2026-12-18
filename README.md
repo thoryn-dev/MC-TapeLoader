@@ -29,6 +29,7 @@ Work is still in progress. 👨🏻‍💻
 - **Lightweight C++ Program:** Operable via the command line
 - **Multiple Transfer Protocols:** Platform selection via command-line parameters
 - **Flexible Output Options:** Export as a `WAV` file or transmit the program directly via the `sound card`
+- **Platform-independent audio output:** By using [`miniaudio`](https://github.com/mackron/miniaudio), no platform-specific system functions are necessary for audio stream output.
 - **Supported Platforms:**
     - Profi-5E
     - KIM-1 (experimental)
@@ -96,8 +97,7 @@ I will try to document the individual transfer protocols in detail, especially t
 Even though I'm only working on the project sporadically at the moment, there are a few things I want to achieve:
 
 - Clean up the program piece by piece, structure it well, and improve it
-- Make the program cross-platform compatible with Linux and Windows
-- Using a library for audio output without using platform-dependent features
+- Make the program cross-platform compatible with Linux and Windows (Currently only tested under Linux)
 - Add new platforms
 - Add a lightweight graphical user interface
 
