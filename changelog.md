@@ -8,6 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 ## [Unreleased]
 
 ### Added
+- 
+
+### Changed
+- 
+
+### Deprecated
+- 
+
+### Removed
+- 
+
+### Fixed
+- 
+
+### Security
+- 
+
+---
+
+## [v1.3.0-beta]
+
+### Added
 - add command line parameter -i to choose input filename and path
 - add command line parameter -o to choose output filename and path
 - add validation check for command line parameters
@@ -21,16 +43,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - change command line parameter '-p' to '-t'
 - change command line parameter prefix from '/' to '-' and '--'
 
-### Deprecated
--
-
 ### Removed
 - remove 4 second halt time after terminal status and error messages
-
-### Fixed
-- 
-
-### Security
--
-
----

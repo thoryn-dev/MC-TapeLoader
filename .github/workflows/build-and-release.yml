@@ -1,0 +1,69 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Build-Tools und MinGW-Cross-Compiler installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ mingw-w64
+
+      - name: Linux-Binary bauen
+        working-directory: source_code
+        run: |
+          cmake --preset linux
+          cmake --build --preset linux
+
+      - name: Windows-Binary bauen (Cross-Compile)
+        working-directory: source_code
+        run: |
+          cmake --preset windows
+          cmake --build --preset windows
+
+      - name: Binaries und Release-Notes vorbereiten
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cp source_code/build/linux/TapeLoader ./TapeLoader-linux-x86_64
+          cp source_code/build/windows/TapeLoader.exe ./TapeLoader-windows-x86_64.exe
+
+          # Versionsnummer ohne 'v' ermitteln (z. B. v1.3.0-beta -> 1.3.0-beta)
+          VERSION=${GITHUB_REF_NAME#v}
+
+          # Erkennt [1.3.0-beta], [v1.3.0-beta], [-v1.3.0-beta] sowie ohne eckige Klammern
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[?-?v?" ver "\\]?" { flag=1; next }
+            /^## / && flag { exit }
+            flag { print }
+          ' changelog.md > release_notes.md
+
+          # Falls der Abschnitt leer war, Fallback setzen
+          if [ ! -s release_notes.md ]; then
+            echo "Release ${GITHUB_REF_NAME}" > release_notes.md
+          fi
+
+      - name: GitHub Release erstellen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            TapeLoader-linux-x86_64
+            TapeLoader-windows-x86_64.exe
+          body_path: release_notes.md
