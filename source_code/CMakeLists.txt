@@ -12,18 +12,24 @@ add_executable(TapeLoader
     src/Helper.cpp
 )
 
-if(MINGW)
-    target_link_options(TapeLoader PRIVATE -static -static-libgcc -static-libstdc++)
-    add_compile_options(/W4)
-else()
-    # Parameter -ldl -lpthread and -lm necessary for miniaudio library
-    add_compile_options(-Wall -Wextra -Wpedantic -ldl -lpthread -lm)
-endif()
-
 # Makes the "include" folder known to all #include "..." calls
 target_include_directories(TapeLoader PRIVATE include)
 
-if(WIN32)
-    target_link_libraries(TapeLoader PRIVATE winmm)
+# Compiler warnings (GCC / Clang / MinGW vs. MSVC)
+if(MSVC)
+    target_compile_options(TapeLoader PRIVATE /W4)
+else()
+    target_compile_options(TapeLoader PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+# Platform-specific linking
+if(MINGW)
+    target_link_options(TapeLoader PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
+if(WIN32)
+    target_link_libraries(TapeLoader PRIVATE winmm)
+else()
+    # Libraries necessary for miniaudio on Linux/Unix
+    target_link_libraries(TapeLoader PRIVATE dl pthread m)
+endif()
