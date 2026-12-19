@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - add version text output on terminal with parameter '-v'
 
 ### Changed
-- chnage audio playback from specific platform funktions to platform agnostic mini audio library
+- change audio playback from specific platform funktions to platform agnostic `miniaudio` library
 - change command line parameter '-n' to '-p'
 - change command line parameter '-p' to '-t'
 - change command line parameter prefix from '/' to '-' and '--'
