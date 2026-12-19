@@ -1,10 +1,10 @@
-![Status](https://img.shields.io/badge/Status-Work%20in%20Progress-lightgrey.svg)
-[![GitHub License](https://img.shields.io/badge/License-GPL_3.0_or_later-blue.svg)](LICENSE)
-![C++ Standard](https://img.shields.io/badge/C%2B%2B-17%2F20-blue.svg)
+![Status](https://shields.io)
+[![GitHub License](https://shields.io)](LICENSE)
+![C++ Standard](https://shields.io)
 
 🇬🇧[English Version of Readme](README.md)
 
-# TapeLoader für verschiedene Mikroprozessor Boards
+# TapeLoader für verschiedene Mikroprozessor-Boards
 
 <div align="center">
   <picture>
@@ -14,23 +14,23 @@
   </picture>
 </div>
 
-Ein Programm um HEX-Dateien in Audiodateien umzuwandeln um diese über die Audio/Kasettenschnittstelle auf verschiedene Mikroprozessor Boards zu übertragen. 
+Ein Programm, um HEX-Dateien in Audiodateien umzuwandeln, um diese über die Audio-/Kassettenschnittstelle auf verschiedene Mikroprozessor-Boards zu übertragen. 
 
 ## Hintergrund
 
-Mir ist vor längerer Zeit völlig unerwartet ein Profi-5E der Firma Kammerer zugelaufen. Durch Unachtsamkeit bin ich danach in das Rabbit-Hole der Einplatinen-Computer gerutscht. 😅 Ich habe mich etwas mit der Programmierung beschäftigt und mit anderen Boards wie dem KIM-1 und dem LC-80. Alle Boards haben eins gemeinsam, die umständliche Eingabe des Programms über die integrierte Tastatur aber sie haben noch etwas gemeinsam, nämlich eine Kassettenschnittstelle um Programme von einer Audioquelle zu laden.
+Mir ist vor längerer Zeit völlig unerwartet ein Profi-5E der Firma Kammerer zugelaufen. Durch Unachtsamkeit bin ich danach in das Rabbit-Hole der Einplatinen-Computer gerutscht. 😅 Ich habe mich etwas mit der Programmierung des Profi-5E beschäftigt. Danach habe ich auch andere Boards, wie den KIM-1 und LC-80, ins Auge gefasst. Alle Boards haben eins gemeinsam: die umständliche Eingabe des Programms über die integrierte Tastatur. Aber sie haben noch etwas gemeinsam, nämlich eine Kassettenschnittstelle, um Programme von einer Audioquelle zu laden.
 
-Da kam die Schnapsidee auf, das Programm am PC zu schreiben, in eine Audiodatei umzuwandeln und diese über die Soundkarte auf das Board zu laden. Dazu habe ich mich ausgiebig mit der Schnittstelle des Profi-5E beschäftigt und angefangen ein Programm in C++ zu schreiben. Es war eher ein Quick and Dirty Wochenendprojekt aus Spaß an der Freude. Nach eine anregenden Diskussion im VzEkC Forum folgten weiter Plattformen. Es ist nach wie vor ein Hobby Projekt aber ich dachte mir das dieses Programm für Mikroprozessor Enthusiasten interessant sein könnte. Deshalb existiert dieses Repository. 
+Da kam ich auf die Schnapsidee, den Assembler-/HEX-Code am PC zu schreiben, in eine Audiodatei umzuwandeln und diese über die Soundkarte auf das Board zu übertragen. Dazu habe ich mich ausgiebig mit der Schnittstelle des Profi-5E beschäftigt und angefangen, ein Programm in C++ zu schreiben. Es war eher ein Quick-and-Dirty-Wochenendprojekt aus Spaß an der Freude. Nach einer anregenden Diskussion im [VzEkC e.V. Forum](https://classic-computing.de) folgten weitere Plattformen. Es ist nach wie vor ein Hobbyprojekt, aber ich dachte mir, dass dieses Programm für Mikroprozessor-Enthusiasten interessant sein könnte. Deshalb existiert dieses Repository. 
 
 Work is still in progress. 👨🏻‍💻
 
 ## Features
 
-- **Schlankes C++ Programm:** Bedienbar über die Kommandozeile
-- **Verschiedene Übertragungsprotokolle:** Auswahl der Plattform über Kommandozeilenparameter
-- **Verschiedene Übertragungswege:** Es kann eine `WAV` Datei ausgegeben werden oder das Programm direkt über die `Soundkarte` übertragen werden.
-- **Platformunabhängige Audioausgabe:** Durch die Verwendung von [`miniaudio`](https://github.com/mackron/miniaudio) sind keine plattformspezifischen Systemfunktionen für die Ausgabe des Audiostream notwendig.
-- **Unterstütze Plattformen:**
+- **Schlankes Programm:** Ein komplett über Parameter bedienbares Kommandozeilen-Werkzeug ohne externe Abhängigkeiten.
+- **Verschiedene Übertragungsprotokolle:** Auswahl der Plattformen über Kommandozeilen-Parameter.
+- **Verschiedene Übertragungswege:** Es kann eine **WAV**-Datei ausgegeben werden oder das Programm direkt über die **Soundkarte** übertragen werden.
+- **Plattformunabhängige Audioausgabe:** Durch die Verwendung von [`miniaudio`](https://github.com/mackron/miniaudio) sind keine plattformspezifischen Systemfunktionen für die Ausgabe der Audiospur notwendig.
+- **Unterstützte Plattformen:**
     - Profi-5E
     - KIM-1 (experimentell)
     - MPF-1 (experimentell)
@@ -38,11 +38,11 @@ Work is still in progress. 👨🏻‍💻
 
 ## ⚙️ Benutzung
 
-Das Programm wird über die Kommandozeile aufgerufen. Im gleichen Ordner wird die zu übertragende Datei `data.hex` abgelegt. Das Programm wandelt den Inhalt der Datei in die Audiodaten um und gibt diese als WAV-Datei aus. Zusätzlich kann auch die direkte Ausgabe über die Soundkarte erfolgen. Nach dem Umwandeln werden verschiedene Informationen zur Hex Datei und zur Audioausgabe angezeigt.
+Das Programm wird komplett über die Kommandozeile aufgerufen und bedient. TapeLoader wandelt die Eingabedatei (HEX-Datei) in eine Audiospur um. Diese Audiospur kann als WAV-Datei oder wahlweise direkt über die Soundkarte ausgegeben werden. TapeLoader zeigt verschiedene Metadaten zur Eingabedatei und zur Audioausgabe an. Im Fehlerfall werden auch Klartext-Meldungen zur Fehlerursache ausgegeben.
 
-An das Programm können Kommandozeilen-Parameter übergeben werden um das verhalten zu steuern. Das Programm kann mithilfe dieser Parameter auch in ein Script oder eine IDE integriert werden, sodass ein Laden direkt aus der IDE erfolgen kann.
+Durch die Übergabe von Kommandozeilen-Parametern kann das Verhalten von TapeLoader komplett gesteuert werden. TapeLoader kann mithilfe dieser Parameter auch in ein Skript oder eine IDE integriert werden, sodass der Datentransfer auf ein Mikrocomputer-Board komplett aus der IDE erfolgen kann.
 
-⚠️ **Achtung:** Die Audiodaten werden vom Programm immer mit voller Aussteuerung generiert! Die Wiedergabe der umgewandelten Hex-Daten, über Kopfhörer oder Lautsprecher kann, bei nicht angepasster Lautstärkeeinstellung, zu Gehörschäden führen.
+⚠️ **Achtung:** Die Audiodaten werden vom Programm immer mit voller Aussteuerung generiert! Die Wiedergabe der umgewandelten HEX-Daten über Kopfhörer oder Lautsprecher kann bei nicht angepasster Lautstärkeeinstellung zu Gehörschäden führen.
 
 ### Kommandozeilen-Parameter
 
@@ -52,56 +52,59 @@ Ein Beispiel für den korrekten Aufruf:
 ~$ ./TapeLoader -i program.hex -t 1 -s 48000 -r 8 -a
 ```
 
-Hier sind alle Parameter mit ihren möglichen Werten aufgeführt. Es sind auch bereits geplante Parameter mit aufgeführt aber entsprechend gekennzeichnet.
+Der TapeLoader wird gestartet, verarbeitet die Datei `program.hex` im gleichen Verzeichnis, setzt die Plattform auf MPF-1, die Samplerate auf 48 kHz und die Auflösung auf 8 Bit. Der Parameter `-a` bewirkt, dass zusätzlich die Audiospur auf der Soundkarte ausgegeben wird.
+
+Nachfolgend sind alle Parameter mit ihren möglichen Werten aufgeführt. Parameter, die bei Nichtübergabe einen Standardwert setzen, sind gekennzeichnet.
 
 ```text
 -i, --inputfile <FILE>  Pfad zur HEX-Datei
 -o, --outputfile <FILE> Pfad zur WAV-Datei
 -t, --target            Wählt die Zielplattform aus, an die übertragen werden soll
-                          0 = Profi-5E/50E (standard)
+                          0 = Profi-5E/50E (Standard)
                           1 = MPF-1
                           2 = KIM-1
                           3 = LC-80
--p, --programnumber     Programm Nummer, die mitgesendet wird
+-p, --programnumber     Programmnummer, die mitgesendet wird
                         (notwendig bei einigen Plattformen)
--s, --samplerate        Abtastrate für die WAV Ausgabedatei
-                           44100 kHz
-                           48000 kHz (standard)
-                           96000 kHz
-                          192000 kHz
--r, --resolution        Auflösung für die WAV Ausgabedatei
-                           8 bit (standard)
-                          16 bit
-                          24 bit
-                          32 bit
+-s, --samplerate        Abtastrate für die WAV-Ausgabedatei
+                           44100 Hz
+                           48000 Hz (Standard)
+                           96000 Hz
+                          192000 Hz
+-r, --resolution        Auflösung für die WAV-Ausgabedatei
+                           8 Bit (Standard)
+                          16 Bit
+                          24 Bit
+                          32 Bit
 -a, --audioout          Gibt die Audiospur direkt auf der Soundkarte aus
 -d, --directout         Startet die Audioausgabe direkt ohne Rückfrage
--h, --help              Zeigt den Hilfe-Text zu den Parametern an
+-h, --help              Zeigt den Hilfetext zu den Parametern an
 -v, --version           Zeigt die aktuelle Version des Programms an
-
 ```
 
-## 📝 Dokumentation
-
-Ich werde versuchen die einzelnen Übertragungsverfahren in der Dokumentation festzuhalten, besonders die Punkte die ich per Reverse Engineering herausgefunden habe.
+Wird `-i` und `-o` nicht als Parameter übergeben, wird als Eingabedatei `data.hex` im gleichen Verzeichnis erwartet und die Ausgabedatei `data.wav` im gleichen Verzeichnis abgelegt.
 
 ---
 
 ## 🐞 Bekannte Fehler und fehlende Funktionen
 
 - (Bug) Kein Laden von Programmen mit segmentierten Speicheradressen möglich.
-- (fehlende Funktion) Die Prüfsummenauswertung für die HEX-Datei lässt sich nicht ausschalten, um z.B. manuell geänderte Dateien zu laden.
+- (Fehlende Funktion) Die Prüfsummenauswertung für die HEX-Datei lässt sich nicht ausschalten, um z. B. manuell geänderte Dateien zu laden.
 
 ## 🛣️ Roadmap
 
-Auch wenn ich im Moment nur sporadisch an dem Projekt arbeite gibt es doch ein paar Punkte die ich erreichen will:
+Auch wenn es im Moment nur ein Hobbyprojekt ist, gibt es doch ein paar Punkte, die ich noch erreichen will:
 
 - das Programm stückweise bereinigen, gut strukturieren und verbessern
-- das Programm Cross Plattform mit Linux und Windows machen (momentan nur unter Linux getestet)
-- eine leichtgewichtige grafische Oberfläche hinzufügen
-- neue Plattformen hinzufügen
+- vielleicht eine leichtgewichtige grafische Oberfläche hinzufügen
+- neue Mikrocomputer-Plattformen hinzufügen
 
-Ich werde die Fortschritte in der [changelog](changelog.md) Datei dokumentieren.
+Ich werde die Fortschritte in der [changelog](changelog.md)-Datei dokumentieren.
+
+Zwei **Meilensteine** habe ich mittlerweile erreicht:
+
+1. TapeLoader lässt sich sowohl für Linux als auch für Windows kompilieren und wurde bereits unter Windows getestet.
+2. Mit der Einbindung der `miniaudio`-Bibliothek ist TapeLoader bei der Ausgabe der Audiospur unabhängig von systemspezifischen Funktionen.
 
 ---
 
@@ -109,13 +112,13 @@ Ich werde die Fortschritte in der [changelog](changelog.md) Datei dokumentieren.
 
 ### Quellcode
 
-Der Quellcode des Projekts ist unter der **GNU General Public License Version 3 (GPLv3)** lizenziert. Siehe die [LICENSE](LICENSE) Datei für weitere Details.
+Der Quellcode des Projekts ist unter der **GNU General Public License Version 3 (GPLv3)** lizenziert. Siehe die [LICENSE](LICENSE)-Datei für weitere Details.
 
 ### Dokumente und Bilder
 
-Alle von mir erstellten Dokumentation, Beschreibungen, Bilder und Grafiken (im Verzeichnis `docs/` und `assets/images`) sind unter der **Creative Commons CC BY-SA 4.0** lizensiert. Siehe die [LICENSE](LICENSE) Datei für weitere Details.
+Alle von mir erstellten Dokumentationen, Beschreibungen, Bilder und Grafiken (im Verzeichnis `docs/` und `assets/images`) sind unter der **Creative Commons CC BY-SA 4.0** lizenziert. Siehe die [LICENSE](CC-BY-SA-4.0)-Datei für weitere Details.
 
-### Projekt Logo
+### Projekt-Logo
 
 Die Projektlogos (im Verzeichnis `assets/logos/`) sind **urheberrechtlich geschützt © 2026 M. Fiedler (thoryn-dev)**. Alle Rechte vorbehalten.
-Sie dürfen die Logos ohne ausdrückliche vorherige schriftliche Genehmigung weder kopieren, verändern, verbreiten noch verwenden, außer bei direkter Bezugnahme auf dieses Projekt (z. B. in Links oder Artikeln über diese Bibliothek).
+Sie dürfen die Logos ohne ausdrückliche vorherige schriftliche Genehmigung weder kopieren, verändern, verbreiten noch verwenden, außer bei direkter Bezugnahme auf dieses Projekt (z. B. in Links oder Artikeln über dieses Programm).
