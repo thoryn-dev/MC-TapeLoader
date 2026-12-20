@@ -2,7 +2,7 @@
 [![GitHub License](https://img.shields.io/badge/License-GPL_3.0_or_later-blue.svg)](LICENSE)
 ![C++ Standard](https://img.shields.io/badge/C%2B%2B-17%2F20-blue.svg)
 
-🇩🇪[German Version of Readme](README_de.md)
+🇩🇪[German Version of Readme](README.de.md)
 
 # TapeLoader for Various Microprocessor Boards
 
@@ -35,6 +35,13 @@ Work is still in progress. 👨🏻‍💻
     - KIM-1 (experimental)
     - MPF-1 (experimental)
     - LC-80 (experimental)
+
+## 💻 VS Code IDE Integration
+
+If you prefer a complete, ready-to-use development environment instead of invoking TapeLoader manually via the command line, check out the official [Retro Microcomputer VS Code Toolchain](https://github.com/thoryn-dev/MC-TapeLoader-VSCode-Toolchain):
+* **Zero-Install & Cross-Platform:** Comes pre-bundled with MC-TapeLoader and the Macroassembler AS (asl) for both Linux and Windows.
+* **1-Click Workflow:** Build HEX files, export WAV files, or transfer your code directly to your board via status bar buttons (✓ Build, ↓ WAV, ➔ Upload).
+* **Multi-CPU Support:** Ready for 8085 (Profi-5E), Z80 (MPF-1, LC-80), and 6502 (KIM-1) with syntax highlighting.
 
 ## ⚙️ Usage
 
