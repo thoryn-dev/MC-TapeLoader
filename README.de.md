@@ -1,6 +1,6 @@
-![Status](https://shields.io)
-[![GitHub License](https://shields.io)](LICENSE)
-![C++ Standard](https://shields.io)
+![Status](https://img.shields.io/badge/Status-Work%20in%20Progress-lightgrey.svg)
+[![GitHub License](https://img.shields.io/badge/License-GPL_3.0_or_later-blue.svg)](LICENSE)
+![C++ Standard](https://img.shields.io/badge/C%2B%2B-17%2F20-blue.svg)
 
 🇬🇧[English Version of Readme](README.md)
 
@@ -35,6 +35,15 @@ Work is still in progress. 👨🏻‍💻
     - KIM-1 (experimentell)
     - MPF-1 (experimentell)
     - LC-80 (experimentell)
+
+
+## 💻 VS Code IDE-Integration
+
+Wenn du statt der manuellen Bedienung über die Kommandozeile lieber eine komplette, sofort einsatzbereite Entwicklungsumgebung nutzen möchtest, findest du hier die passende [Retro-Mikrocomputer VS Code Toolchain](https://github.com/thoryn-dev/MC-TapeLoader-VSCode-Toolchain):
+
+* **Zero-Install & Plattformunabhängig:** Enthält bereits MC-TapeLoader sowie den Macroassembler AS (asl) für Linux und Windows.
+* **Ein-Klick-Workflow:** Erzeuge HEX-Dateien, exportiere WAV-Dateien oder übertrage deinen Code per Klick auf die Statusleisten-Buttons (✓ Build, ↓ WAV, ➔ Upload) direkt auf dein Board.
+* **Multi-CPU-Unterstützung:** Vorkonfiguriert für 8085 (Profi-5E), Z80 (MPF-1, LC-80) und 6502 (KIM-1) inklusive Syntax-Highlighting.
 
 ## ⚙️ Benutzung
 
