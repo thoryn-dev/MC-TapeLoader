@@ -10,6 +10,7 @@ add_executable(TapeLoader
     src/HexParser.cpp
     src/CmdLinePara.cpp
     src/Helper.cpp
+    src/MessageHandler.cpp
 )
 
 # Makes the "include" folder known to all #include "..." calls

@@ -10,11 +10,14 @@
 #include <cstdint>
 #include <string>
 
+#include "MessageHandler.h"
+
 class hexFileHandler {
     std::ifstream& hexFile;
     std::vector<uint8_t> rowData;
     std::vector<uint8_t> dataBuffer;
     std::string asciiRowData;
+    std::string path;
 
     uint16_t rowStartAddr = 0, rowEndAddr = 0, rowDataType = 0, rowByteCount = 0;
     uint16_t startAddr = 0, endAddr = 0, absByteCount = 0, fileDataType = 0;

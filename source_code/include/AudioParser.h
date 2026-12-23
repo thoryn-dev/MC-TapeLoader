@@ -9,6 +9,8 @@
 #include <thread>
 #include <cmath>
 
+#include "MessageHandler.h"
+
 //---------------------------------------------------------------------------------
 // wavFileHandling
 //
@@ -17,6 +19,7 @@
 //
 class wavFileHandler {
     std::ofstream& audioFile;
+    std::string path;
     int sampleRate, bitDepth, blockAlign, uint8_tRate, prePosData, postPosData;
     int maxByteValue, minByteValue;
     uint32_t byteRate;
