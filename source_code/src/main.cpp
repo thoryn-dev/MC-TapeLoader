@@ -12,7 +12,7 @@
 #include "CmdLinePara.h"
 #include "Helper.h"
 #include "miniaudio.h"
-#include "MessageHandler.h"
+#include "ConsoleOutput.h"
 
 // Miscellaneous variables
 const std::string Version = "1.2.0 beta";
@@ -37,7 +37,7 @@ std::string outputFilePath = "data.wav";
 // Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
     if (status == CommandLine::CheckCommandStatus::ValueInvalid) {
-        msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Invalid or missing value for parameter " + static_cast<std::string>(paramName) + "!");
+        msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Invalid or missing value for parameter " + static_cast<std::string>(paramName) + "!");
     }
 };
 
@@ -55,7 +55,7 @@ void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uin
 int main(int argc, char* argv[]) {
     try
     {
-        //MessageHandler msgHandler;       // Class instance to process command line messages
+        //ConsoleOutput msgHandler;       // Class instance to process command line messages
         TapeLoaderFault tapFault;        // Class for exeption handling on TapeLoader faults
         
         ma_result result;                // Variable declaration for miniaudio interface and decode
@@ -78,7 +78,7 @@ int main(int argc, char* argv[]) {
 
         // Checking whether all parameters have been processed
         if (CmdLine.getRemainingCommand() == true){
-            msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Unknown parameter!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unknown parameter!");
         }
         // Call function to shows help text on terminal
         if (showHelp) {
@@ -93,25 +93,25 @@ int main(int argc, char* argv[]) {
 
         // Plausibility check of the values ​​(prevents, for example, out-of-bounds accesses)
         if (targetPlatform < 0 || targetPlatform > 3) {
-            msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Target platform (-t / --target) must be between 0 and 3!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Target platform (-t / --target) must be between 0 and 3!");
         }
         if (sampleRate != 44100 && sampleRate != 48000 && sampleRate != 96000 && sampleRate != 192000) {
-            msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Unsupported sample rate parameter (-s / --samplerate)!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported sample rate parameter (-s / --samplerate)!");
         }
         if (bitDepth != 8 && bitDepth != 16 && bitDepth != 24 && bitDepth != 32) {
-            msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Unsupported resolution parameter (-r / --resolution)!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported resolution parameter (-r / --resolution)!");
         }
         if (progNumber < 0 || progNumber > 65535) { // Check if all platforms use 16 bit program numbers
-            msgHandler.sendMessage("Parameter", 0, 0, MessageHandler::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
         }
 
         // Start screen and license notice
-        msgHandler.sendMessage("General", 0, 0, MessageHandler::MessageType::isMessage, "TapeLoader Version: " + Version);
+        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, "TapeLoader Version: " + Version);
         //std::cout << "Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
         //std::cout << "Licensed under GPLv3\n";
 
         // Load hex file
-        msgHandler.sendMessage(inputFilePath, 0, 0, MessageHandler::MessageType::isMessage, "Load hex-file...");
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Load hex-file...");
         std::ifstream hexFile;
         hexFileHandler hexFiHa(hexFile, inputFilePath);
         hexFiHa.parseFile();
@@ -120,22 +120,22 @@ int main(int argc, char* argv[]) {
         uint16_t startAddress = hexFiHa.getStartAddress();
         uint16_t endAddress = hexFiHa.getEndAddress();
         uint16_t numberOfBytes = hexFiHa.getAbsDataLen();
-        msgHandler.sendMessage(inputFilePath, 0, 0, MessageHandler::MessageType::isData, "File format: " + std::to_string(dataLength) + " bit");
-        msgHandler.sendMessage(inputFilePath, 0, 0, MessageHandler::MessageType::isData, "Start address: 0x" + std::to_string(startAddress));
-        msgHandler.sendMessage(inputFilePath, 0, 0, MessageHandler::MessageType::isData, "End address: 0x" + std::to_string(endAddress));
-        msgHandler.sendMessage(inputFilePath, 0, 0, MessageHandler::MessageType::isData, "Count of bytes: " + std::to_string(numberOfBytes));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "File format: " + std::to_string(dataLength) + " bit");
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "Start address: 0x" + std::to_string(startAddress));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "End address: 0x" + std::to_string(endAddress));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "Count of bytes: " + std::to_string(numberOfBytes));
         // std::hex std::dec
         // Open audio .wav file
-        msgHandler.sendMessage(outputFilePath, 0, 0, MessageHandler::MessageType::isMessage, "Open audio file...");
+        msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Open audio file...");
         std::ofstream audioFile;
         wavFileHandler wavFiHa(audioFile, outputFilePath, sampleRate, bitDepth);
-        msgHandler.sendMessage("Audio data", 0, 0, MessageHandler::MessageType::isData, "Samplerate: " + std::to_string(sampleRate) + " Hz");
-        msgHandler.sendMessage("Audio data", 0, 0, MessageHandler::MessageType::isData, "Resolution: " + std::to_string(bitDepth) + " bits");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Samplerate: " + std::to_string(sampleRate) + " Hz");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Resolution: " + std::to_string(bitDepth) + " bits");
 
         // Creating audio data from hex file input data
-        msgHandler.sendMessage(outputFilePath, 0, 0, MessageHandler::MessageType::isMessage, "Processing audio file...");
-        msgHandler.sendMessage("Audio data", 0, 0, MessageHandler::MessageType::isData, "Platform: " + Platform[targetPlatform]);
-        msgHandler.sendMessage("Audio data", 0, 0, MessageHandler::MessageType::isData, "Program number: " + std::to_string(progNumber) + " (0x" + std::to_string(progNumber) + ")");
+        msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Processing audio file...");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Platform: " + Platform[targetPlatform]);
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Program number: " + std::to_string(progNumber) + " (0x" + std::to_string(progNumber) + ")");
 
         // Configure .wav Header
         wavFiHa.configFile();
@@ -234,19 +234,19 @@ int main(int argc, char* argv[]) {
         // Close WAV file
         wavFiHa.closeFile();
         int audioDuration = wavFiHa.getDuration();
-        msgHandler.sendMessage("Audio data", 0, 0, MessageHandler::MessageType::isInfo, "Audio duration: " + std::to_string(audioDuration) + " s");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isInfo, "Audio duration: " + std::to_string(audioDuration) + " s");
 
         // Transfer data via soundcard
         if (PlayAudio == true) {
-            if(!noQuery)  msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isMessage, "To start transfer press enter...");
+            if(!noQuery)  msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "To start transfer press enter...");
             while (!noQuery && (getchar() != 10)){}
 
             // Initialize audio interface
-            msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isMessage, "Initialize audio interface...");
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Initialize audio interface...");
 
             result = ma_decoder_init_file(outputFilePath.c_str(), NULL, &decoder);
             if (result != MA_SUCCESS) {
-                msgHandler.sendMessage(outputFilePath, 0, 0, MessageHandler::MessageType::isError, "Could not load output file!");
+                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Could not load output file!");
             }
 
             deviceConfig = ma_device_config_init(ma_device_type_playback);
@@ -258,26 +258,26 @@ int main(int argc, char* argv[]) {
 
             if (ma_device_init(NULL, &deviceConfig, &device) != MA_SUCCESS) {
                 ma_decoder_uninit(&decoder);
-                msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isError, "Failed to open playback device!");
+                msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to open playback device!");
             }
 
             // Start audio playback on sound device
-            msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isMessage, "Transfering audio file to target board...");
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Transfering audio file to target board...");
 
             if (ma_device_start(&device) != MA_SUCCESS) {
                 ma_device_uninit(&device);
                 ma_decoder_uninit(&decoder);
-                msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isError, "Failed to start playback device!");
+                msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to start playback device!");
             }
-
-            wavFiHa.transferData(audioDuration);
+;
+            msgHandler.progressBar(wavFiHa.getDuration());
             // Clean up audio interface
             ma_device_uninit(&device);
             ma_decoder_uninit(&decoder);
-            msgHandler.sendMessage("Audio output", 0, 0, MessageHandler::MessageType::isMessage, "Audio data transfer successful.");
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Audio data transfer successful.");
         }
 
-        msgHandler.sendMessage("General", 0, 0, MessageHandler::MessageType::isMessage, "Exit program.");
+        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, "Exit program.");
         return 0;
     }
     catch(const TapeLoaderFault& e)

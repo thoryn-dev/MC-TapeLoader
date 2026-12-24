@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <string>
 
-#include "MessageHandler.h"
+#include "ConsoleOutput.h"
 
 class hexFileHandler {
     std::ifstream& hexFile;

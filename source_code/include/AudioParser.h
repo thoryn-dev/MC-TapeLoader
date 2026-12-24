@@ -9,7 +9,7 @@
 #include <thread>
 #include <cmath>
 
-#include "MessageHandler.h"
+#include "ConsoleOutput.h"
 
 //---------------------------------------------------------------------------------
 // wavFileHandling
@@ -34,7 +34,6 @@ public:
     int getMaxByteValue();
     int getMinByteValue();
     int getDuration();
-    void transferData(int);
 };
 
 //---------------------------------------------------------------------------------

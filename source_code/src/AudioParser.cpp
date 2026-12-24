@@ -21,7 +21,7 @@ wavFileHandler::wavFileHandler(std::ofstream& file, const std::string path, int 
     byteRate = sampleRate * bitDepth / 8;
     minByteValue = 0;
     if (bitDepth == 8) {                           // calculate Byte Value limits
-        maxByteValue = pow(2, bitDepth) - 1;       // 8 bit uses unsigned range
+        maxByteValue = (pow(2, bitDepth) - 1)/10;       // 8 bit uses unsigned range
         minByteValue = 0;
     }
     else {
@@ -30,7 +30,7 @@ wavFileHandler::wavFileHandler(std::ofstream& file, const std::string path, int 
     }
     audioFile.open(path, std::ios::binary);   // Open .wav file
     if (!audioFile.is_open()) {
-        msgHandler.sendMessage(path, 0, 0, MessageHandler::MessageType::isError,"Could not output WAV file or path does not exist!");
+        msgHandler.sendMessage(path, 0, 0, ConsoleOutput::MessageType::isError,"Could not output WAV file or path does not exist!");
     }
 }
 
@@ -89,17 +89,6 @@ int wavFileHandler::getMaxByteValue() {
 }
 int wavFileHandler::getMinByteValue() {
     return minByteValue;
-}
-
-void wavFileHandler::transferData(int duration) {
-    std::cout << "                                            | 100%\r";
-    std::cout << "0% |";
-    for (int i = 0; i < 40; i++) {
-        std::cout << "#" << std::flush;
-        //std::cout << "#";
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000 * (duration + 1) / 40));
-    }
-    std::cout << "\n";
 }
 
 ProcessAudio::ProcessAudio(wavFileHandler& intface) : FileHandler_(intface) {

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(TapeLoader VERSION 1.2 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(TapeLoader
@@ -10,7 +10,7 @@ add_executable(TapeLoader
     src/HexParser.cpp
     src/CmdLinePara.cpp
     src/Helper.cpp
-    src/MessageHandler.cpp
+    src/ConsoleOutput.cpp
 )
 
 # Makes the "include" folder known to all #include "..." calls

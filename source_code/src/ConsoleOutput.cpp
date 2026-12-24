@@ -1,16 +1,14 @@
-#include "MessageHandler.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
-MessageHandler msgHandler;
+#include "ConsoleOutput.h"
 
-MessageHandler::MessageHandler() {
+ConsoleOutput msgHandler;
 
-}
+ConsoleOutput::ConsoleOutput() {}  // Constructor
+ConsoleOutput::~ConsoleOutput() {} // Destructor
 
-MessageHandler::~MessageHandler() {
-
-}
-
-void MessageHandler::sendMessage(std::string_view fileName, uint32_t rowNumber, uint32_t columnNumber, MessageHandler::MessageType messageType, std::string_view messageText){
+void ConsoleOutput::sendMessage(std::string_view fileName, uint32_t rowNumber, uint32_t columnNumber, ConsoleOutput::MessageType messageType, std::string_view messageText) {
     std::string outMessage;
     outMessage.clear();
     outMessage.append("[");
@@ -45,4 +43,14 @@ void MessageHandler::sendMessage(std::string_view fileName, uint32_t rowNumber, 
     if (messageType == MessageType::isError){
         throw TapeLoaderFault{}; // If message is an error the TapeLoader will be quit
     }
+}
+
+void ConsoleOutput::progressBar(const int duration) {
+    constexpr int plotPoints = 25;
+    std::cerr << "0%";
+    for (int i = 0; i < plotPoints; i++) {
+        std::cerr << "." << std::flush;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000 * (duration + 1) / plotPoints));
+    }
+    std::cerr << "100%\n";
 }
