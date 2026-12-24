@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - 
 
 ### Changed
-- 
+- change terminal messages to fit IDE problem matcher
 
 ### Deprecated
 - 

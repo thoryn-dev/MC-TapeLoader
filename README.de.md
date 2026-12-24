@@ -93,6 +93,25 @@ Nachfolgend sind alle Parameter mit ihren möglichen Werten aufgeführt. Paramet
 
 Wird `-i` und `-o` nicht als Parameter übergeben, wird als Eingabedatei `data.hex` im gleichen Verzeichnis erwartet und die Ausgabedatei `data.wav` im gleichen Verzeichnis abgelegt.
 
+### Rückgabe Statusmeldungen
+
+TapeLoader gibt bei der Ausführung Statusmeldungen auf dem Terminal aus. Es gibt zwei Arten von Meldungen. Variante eins bezieht sich auf Dateien und gibt die Position (Zeilen- und Spaltennummer) des Fehlers in der Datei und einen Meldetext aus. Variante zwei gibt z.B. "Audio output" aus anstatt eines Dateinamens. Diese Meldung bezieht sich z.B. auf das Audio Interface. Nachfolgend findest du den genauen Aufbau der Rückgabe.
+
+`[/build/profi_5e.hex]:(14)(0):error:Invalid HEX record length.`
+
+- `[/build/profi_5e.hex]` - Datei in der der Fehler aufgetreten ist.
+- `(14)(0)` - Die erste Zahl gibt die Zeilennummer an, die zweite Zahl die Spaltennummer.
+- `error` - Art und Schweregrad der Meldung.
+- `Invalid HEX record length.` - Ausführlicher Meldetext.
+
+Es gibt 5 Arten des Schweregrades:
+
+- `error` - Schwerwiegender Fehler, der zum Programmabbruch führt.
+- `warning` - Eine Warnung, die nicht zum Programmabbruch führt.
+- `info` - Eine Information, die in der IDE angezeigt werden soll.
+- `message` - Allgemeine Meldung für den Benutzer die nur im Terminal ausgegeben werden
+- `data` - Ausgabe von Daten zur Information oder weiteren Verarbeitung, wie z.B. die Metadaten der HEX-Datei.
+
 ---
 
 ## 🐞 Bekannte Fehler und fehlende Funktionen

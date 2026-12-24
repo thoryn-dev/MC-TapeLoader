@@ -91,6 +91,25 @@ Below is a list of all parameters and their possible values. Parameters that fal
 
 If `-i` and `-o` are not provided as parameters, the program expects `data.hex` as the input file in the current directory and saves the output file as `data.wav` in the same directory.
 
+### Return status messages
+
+TapeLoader outputs status messages to the terminal during execution. There are two types of messages. The first type relates to files and displays the position (line and column number) of the error within the file, along with a message text. The second type outputs, for example, "Audio output" instead of a filename. This message relates to the audio interface. The exact structure of the output is described below.
+
+`[/build/profi_5e.hex]:(14)(0):error:Invalid HEX record length.`
+
+- `[/build/profi_5e.hex]` - The file in which the error occurred.
+- `(14)(0)` - The first number indicates the row number, the second number the column number.
+- `error` - Type and severity of the report.
+- `Invalid HEX record length.` - Detailed report text.
+
+There are 5 types of severity:
+
+- `error` - A serious error that will cause the program to crash.
+- `warning` - A warning that does not cause the program to terminate.
+- `info` - Information that should be displayed in the IDE.
+- `message` - General message for the user that is only displayed in the terminal.
+- `data` - Output of data for information or further processing, such as the metadata of the HEX file.
+
 ---
 
 ## 🐞 Known Bugs and Missing Features
