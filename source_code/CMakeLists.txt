@@ -11,6 +11,9 @@ add_executable(TapeLoader
     src/CmdLinePara.cpp
     src/Helper.cpp
     src/ConsoleOutput.cpp
+    src/AudioCodec.cpp
+    src/Profi5E.cpp
+    src/miniaudio_imp.cpp
 )
 
 # Makes the "include" folder known to all #include "..." calls

@@ -1,0 +1,67 @@
+{
+  "board_name": "Profi-5E",
+  "description": "Kammerer München",
+  "sample_rate": 44100,
+  "resolution": 8,
+  "big_endian": false,
+  "global_checksum": "sum8",
+  "encoding": {
+    "waveform": "sine",
+    "lsb_first": true,
+    "start_bits": 1,
+    "stop_bits": 2,
+    "parity": "none",
+    "bit_0": [
+      { "freq_hz": 3000.0, "cycles": 6.0 }
+    ],
+    "bit_1": [
+      { "freq_hz": 2000.0, "cycles": 4.0 }
+    ]
+  },
+  "sequence": [
+    {
+      "name": "LEAD_SYNC",
+      "type": "TONE",      
+      "tone": { "freq_hz": 1000.0, "cycles": 7000.0 }
+    },
+    {
+      "name": "PROGRAM_NUMBER",
+      "type": "FIELD",      
+      "byte_length": 2
+    },
+    {
+      "name": "TERMINATION",
+      "type": "TONE",      
+      "tone": { "freq_hz": 3000.0, "cycles": 4.0 }
+    },
+    {
+      "name": "MID_SYNC",
+      "type": "TONE",      
+      "tone": { "freq_hz": 2000.0, "cycles": 5400.0 }
+    },
+    {
+      "name": "START_ADR",
+      "type": "FIELD",      
+      "byte_length": 2
+    },
+    {
+      "name": "END_ADR",
+      "type": "FIELD",      
+      "byte_length": 2
+    },
+    {  
+      "name": "DATA",
+      "type": "DATA"
+    },
+    {
+      "name": "TERMINATION",
+      "type": "TONE",      
+      "tone": { "freq_hz": 3000.0, "cycles": 4.0 }
+    },
+    {
+      "name": "FAIL_SYNC",
+      "type": "TONE",      
+      "tone": { "freq_hz": 2000.0, "cycles": 4600.0 }
+    }
+  ]
+}

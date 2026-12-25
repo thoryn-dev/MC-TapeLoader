@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 
-#define MINIAUDIO_IMPLEMENTATION
-
 #include <thread>
 #include <stdio.h>
 #include <string>
@@ -13,6 +11,8 @@
 #include "Helper.h"
 #include "miniaudio.h"
 #include "ConsoleOutput.h"
+#include "AudioCodec.h"
+#include "Profi5E.h"
 
 // Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
@@ -23,12 +23,13 @@ auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view p
 
 // Callback function for miniaudio library
 void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
-    ma_decoder* pDecoder = (ma_decoder*)pDevice->pUserData;
-    if (pDecoder == NULL) {
+    ma_audio_buffer* pBuffer = (ma_audio_buffer*)pDevice->pUserData;
+    if (pBuffer == NULL) {
         return;
     }
     
-    ma_decoder_read_pcm_frames(pDecoder, pOutput, frameCount, NULL);
+    // Liest die PCM-Frames aus dem Buffer; MA_FALSE verhindert Endlosschleifen (Looping)
+    ma_audio_buffer_read_pcm_frames(pBuffer, pOutput, frameCount, MA_FALSE);
     (void)pInput;
 }
 
@@ -48,6 +49,8 @@ int main(int argc, char* argv[]) {
              noQuery = false,
              showHelp = false,
              showVersion = false;
+        std::vector<uint8_t> dataStream;
+        std::vector<int32_t> audioStream;
 
         uint8_t chksum = 0;
         uint16_t checksumKIM = 0;
@@ -59,7 +62,8 @@ int main(int argc, char* argv[]) {
         TapeLoaderFault tapFault;        // Class for exeption handling on TapeLoader faults
         
         ma_result result;                // Variable declaration for miniaudio interface and decode
-        ma_decoder decoder;
+        ma_audio_buffer audioBuffer;
+        ma_audio_buffer_config bufferConfig;
         ma_device_config deviceConfig;
         ma_device device;
 
@@ -138,24 +142,13 @@ int main(int argc, char* argv[]) {
         // Configure .wav Header
         wavFiHa.configFile();
         ProcessAudio ProAud(wavFiHa);
-
+        AudioCodec audioCodec(audioStream, sampleRate, bitDepth);
+        Profi5E profi5e(audioCodec, hexFiHa);
         // Sample audio data
         switch (targetPlatform) {
-        case 0:                                           // Profi-5E/50E
-            ProAud.processCycles(1000, 7000);             // Sync sequence
-            ProAud.encodeByte(progNumber & 0xFF);         // Program number (low byte)
-            ProAud.encodeByte(progNumber >> 8);           // Program number (high byte)
-            ProAud.processCycles(3000, 4);                // Address termination
-            ProAud.processCycles(2000, 5400);             // Middle sync
-            ProAud.encodeByte(startAddress & 0xFF);       // Memory start address
-            ProAud.encodeByte(startAddress >> 8);
-            ProAud.encodeByte(endAddress & 0xFF);         // Memory end address
-            ProAud.encodeByte(endAddress >> 8);
-            for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeByte(hexFiHa.getData(i));
-            }
-            ProAud.processCycles(3000, 4);                // Data termination
-            ProAud.processCycles(2000, 2700);             // End sync
+        case 0:                                           
+            // Profi-5E/50E
+            profi5e.SendData(progNumber, startAddress, endAddress, numberOfBytes);
             break;
         case 1:                                           // MPF-1
             ProAud.processCycles(1000, 4000);             // Sync sequence
@@ -239,42 +232,55 @@ int main(int argc, char* argv[]) {
             if(!noQuery)  msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "To start transfer press enter...");
             while (!noQuery && (getchar() != 10)){}
 
-            // Initialize audio interface
-            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Initialize audio interface...");
 
-            result = ma_decoder_init_file(outputFilePath.c_str(), NULL, &decoder);
-            if (result != MA_SUCCESS) {
-                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Could not load output file!");
-            }
+        // Initialize audio interface
+        msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Initialize audio interface...");
 
-            deviceConfig = ma_device_config_init(ma_device_type_playback);
-            deviceConfig.playback.format   = decoder.outputFormat;
-            deviceConfig.playback.channels = decoder.outputChannels;
-            deviceConfig.sampleRate        = decoder.outputSampleRate;
-            deviceConfig.dataCallback      = data_callback;
-            deviceConfig.pUserData         = &decoder;
+        constexpr ma_uint32 channels = 1; // Falls Stereo in audioStream liegt, hier auf 2 ändern
 
-            if (ma_device_init(NULL, &deviceConfig, &device) != MA_SUCCESS) {
-                ma_decoder_uninit(&decoder);
-                msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to open playback device!");
-            }
+        bufferConfig = ma_audio_buffer_config_init(
+            ma_format_s32,                  // Passend zu std::vector<int32_t>
+            channels,                       // Anzahl der Kanäle
+            audioStream.size() / channels,  // Gesamtanzahl der Frames
+            audioStream.data(),             // Zeiger auf den Speicher im Vektor
+            NULL                            // Keine benutzerdefinierte Speicherfreigabe nötig
+        );
 
-            // Start audio playback on sound device
-            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Transfering audio file to target board...");
-
-            if (ma_device_start(&device) != MA_SUCCESS) {
-                ma_device_uninit(&device);
-                ma_decoder_uninit(&decoder);
-                msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to start playback device!");
-            }
-;
-            msgHandler.progressBar(wavFiHa.getDuration());
-            // Clean up audio interface
-            ma_device_uninit(&device);
-            ma_decoder_uninit(&decoder);
-            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Audio data transfer successful.");
+        result = ma_audio_buffer_init(&bufferConfig, &audioBuffer);
+        if (result != MA_SUCCESS) {
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Could not initialize audio buffer!");
         }
 
+        deviceConfig = ma_device_config_init(ma_device_type_playback);
+        deviceConfig.playback.format   = ma_format_s32;
+        deviceConfig.playback.channels = channels;
+        deviceConfig.sampleRate        = sampleRate; // Nutzt deine eingestellte Samplerate
+        deviceConfig.dataCallback      = data_callback;
+        deviceConfig.pUserData         = &audioBuffer;
+
+        if (ma_device_init(NULL, &deviceConfig, &device) != MA_SUCCESS) {
+            ma_audio_buffer_uninit(&audioBuffer);
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to open playback device!");
+        }
+
+        // Start audio playback on sound device
+        msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Transfering audio file to target board...");
+
+        if (ma_device_start(&device) != MA_SUCCESS) {
+            ma_device_uninit(&device);
+            ma_audio_buffer_uninit(&audioBuffer);
+            msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isError, "Failed to start playback device!");
+        }
+
+        //msgHandler.progressBar(wavFiHa.getDuration());
+        msgHandler.progressBar(13);
+
+        // Clean up audio interface
+        ma_device_uninit(&device);
+        ma_audio_buffer_uninit(&audioBuffer);
+        msgHandler.sendMessage("Audio output", 0, 0, ConsoleOutput::MessageType::isMessage, "Audio data transfer successful.");
+
+        }
         msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, "Exit program.");
         return 0;
     }
