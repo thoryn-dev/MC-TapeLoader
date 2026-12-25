@@ -1,7 +1,7 @@
 #include "Helper.h"
 
 void printHelp(){
-    std::cout << R"(
+    std::cerr << R"(
 Use of command line parameter: TapeLoader [OPTIONS]
 
 Some parameters have default values if they are not specified. The default
@@ -43,7 +43,7 @@ Example:
 }
 
 void printVersion(){
-    std::cout << R"(
+    std::cerr << R"(
 TapeLoader 1.2.0 beta
 Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
 License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.

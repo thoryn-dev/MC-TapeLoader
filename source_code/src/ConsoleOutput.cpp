@@ -9,32 +9,9 @@ ConsoleOutput::ConsoleOutput() {}  // Constructor
 ConsoleOutput::~ConsoleOutput() {} // Destructor
 
 void ConsoleOutput::sendMessage(std::string_view fileName, uint32_t rowNumber, uint32_t columnNumber, ConsoleOutput::MessageType messageType, std::string_view messageText) {
+    constexpr std::array<std::string_view, 5> typeText{"error", "warning", "info", "message", "data"};
     std::string outMessage;
-    outMessage.clear();
-    outMessage.append("[");
-    outMessage.append(fileName); // Eventualy use formater function
-    outMessage.append("]:(" + std::to_string(rowNumber) + ")(" + std::to_string(columnNumber) + "):");
-    switch (messageType) {
-    case MessageType::isError:
-        outMessage.append("error:");
-        break;
-    case MessageType::isWarning:
-        outMessage.append("warning:");
-        break;
-    case MessageType::isInfo:
-        outMessage.append("info:");
-        break;
-    case MessageType::isMessage:
-        outMessage.append("message:");
-        break;
-    case MessageType::isData:
-        outMessage.append("data:");
-        break;
-    default:
-        break;
-    }
-    outMessage.append(messageText);
-    outMessage.append("\n");
+    outMessage = std::format("[{}]:({})({}):{}:{}\n", fileName, rowNumber, columnNumber, typeText[static_cast<uint8_t>(messageType)], messageText);
     if(messageType == MessageType::isData){
         std::cout << outMessage;
     }else{

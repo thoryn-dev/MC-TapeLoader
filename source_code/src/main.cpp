@@ -15,7 +15,7 @@
 #include "ConsoleOutput.h"
 
 // Miscellaneous variables
-const std::string Version = "1.2.0 beta";
+const std::string Version = "1.2.0 limping penguin";
 const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
 
 // Variables for configuration initialized with default values
@@ -37,7 +37,7 @@ std::string outputFilePath = "data.wav";
 // Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
     if (status == CommandLine::CheckCommandStatus::ValueInvalid) {
-        msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Invalid or missing value for parameter " + static_cast<std::string>(paramName) + "!");
+        msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, std::format("Invalid or missing value for parameter {}!", paramName));
     }
 };
 
@@ -106,9 +106,7 @@ int main(int argc, char* argv[]) {
         }
 
         // Start screen and license notice
-        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, "TapeLoader Version: " + Version);
-        //std::cout << "Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)\n";
-        //std::cout << "Licensed under GPLv3\n";
+        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, std::format("TapeLoader Version: {}", Version));
 
         // Load hex file
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Load hex-file...");
@@ -120,22 +118,22 @@ int main(int argc, char* argv[]) {
         uint16_t startAddress = hexFiHa.getStartAddress();
         uint16_t endAddress = hexFiHa.getEndAddress();
         uint16_t numberOfBytes = hexFiHa.getAbsDataLen();
-        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "File format: " + std::to_string(dataLength) + " bit");
-        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "Start address: 0x" + std::to_string(startAddress));
-        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "End address: 0x" + std::to_string(endAddress));
-        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, "Count of bytes: " + std::to_string(numberOfBytes));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("File format: {:d} bit", dataLength));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("Start address: 0x{:X}", startAddress));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("End address: 0x{:X}", endAddress));
+        msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("Count of bytes: {:d}", numberOfBytes));
         // std::hex std::dec
         // Open audio .wav file
         msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Open audio file...");
         std::ofstream audioFile;
         wavFileHandler wavFiHa(audioFile, outputFilePath, sampleRate, bitDepth);
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Samplerate: " + std::to_string(sampleRate) + " Hz");
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Resolution: " + std::to_string(bitDepth) + " bits");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Samplerate: {:d} Hz", sampleRate));
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Resolution: {:d} bit", bitDepth));
 
         // Creating audio data from hex file input data
         msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Processing audio file...");
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Platform: " + Platform[targetPlatform]);
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, "Program number: " + std::to_string(progNumber) + " (0x" + std::to_string(progNumber) + ")");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Platform: {}", Platform[targetPlatform]));
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Program number: {:d} (0x{:X})", progNumber, progNumber));
 
         // Configure .wav Header
         wavFiHa.configFile();
@@ -234,7 +232,7 @@ int main(int argc, char* argv[]) {
         // Close WAV file
         wavFiHa.closeFile();
         int audioDuration = wavFiHa.getDuration();
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isInfo, "Audio duration: " + std::to_string(audioDuration) + " s");
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isInfo, std::format("Audio duration: {:d} s", audioDuration));
 
         // Transfer data via soundcard
         if (PlayAudio == true) {

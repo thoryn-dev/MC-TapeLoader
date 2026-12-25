@@ -9,6 +9,7 @@
 #include <format>
 #include <chrono>
 #include <thread>
+#include <array>
 
 class ConsoleOutput {
 private:
