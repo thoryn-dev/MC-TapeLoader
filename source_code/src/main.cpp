@@ -14,26 +14,6 @@
 #include "miniaudio.h"
 #include "ConsoleOutput.h"
 
-// Miscellaneous variables
-const std::string Version = "1.2.0 limping penguin";
-const std::string Platform[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
-
-// Variables for configuration initialized with default values
-int sampleRate = 48000,    // Audio format configuration
-    bitDepth = 8,    
-    targetPlatform = 0,    // Program configuration
-    progNumber = 1;      
-bool PlayAudio = false,
-     noQuery = false,
-     showHelp = false,
-     showVersion = false;
-
-uint8_t chksum = 0;
-uint16_t checksumKIM = 0;
-
-std::string inputFilePath = "data.hex";
-std::string outputFilePath = "data.wav";
-
 // Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
     if (status == CommandLine::CheckCommandStatus::ValueInvalid) {
@@ -55,6 +35,26 @@ void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uin
 int main(int argc, char* argv[]) {
     try
     {
+        // Miscellaneous variables
+        constexpr std::string_view programVersion = "1.2.0 limping penguin";
+        constexpr std::string_view platformName[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
+
+        // Variables for configuration initialized with default values
+        int sampleRate = 48000,    // Audio format configuration
+            bitDepth = 8,    
+            targetPlatform = 0,    // Program configuration
+            progNumber = 1;      
+        bool PlayAudio = false,
+             noQuery = false,
+             showHelp = false,
+             showVersion = false;
+
+        uint8_t chksum = 0;
+        uint16_t checksumKIM = 0;
+
+        std::string inputFilePath = "data.hex";
+        std::string outputFilePath = "data.wav";
+
         //ConsoleOutput msgHandler;       // Class instance to process command line messages
         TapeLoaderFault tapFault;        // Class for exeption handling on TapeLoader faults
         
@@ -106,7 +106,7 @@ int main(int argc, char* argv[]) {
         }
 
         // Start screen and license notice
-        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, std::format("TapeLoader Version: {}", Version));
+        msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, std::format("TapeLoader Version: {}", programVersion));
 
         // Load hex file
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Load hex-file...");
@@ -132,7 +132,7 @@ int main(int argc, char* argv[]) {
 
         // Creating audio data from hex file input data
         msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Processing audio file...");
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Platform: {}", Platform[targetPlatform]));
+        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Platform: {}", platformName[targetPlatform]));
         msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Program number: {:d} (0x{:X})", progNumber, progNumber));
 
         // Configure .wav Header
