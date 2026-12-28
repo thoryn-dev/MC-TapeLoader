@@ -3,7 +3,7 @@
 
 #include "Profi5E.h"
 
-Profi5E::Profi5E(AudioCodec& audioCodec, hexFileHandler& hexStream) : audioCodec(audioCodec), hexStream(hexStream) {
+Profi5E::Profi5E(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {
 
 }
 
@@ -27,7 +27,8 @@ void Profi5E::SendData(int programNumber, uint16_t startAddress, uint16_t endAdd
     encodeByte(endAddress >> 8);
     // Send data block from hex file
     for (int i = 0; i < numberOfBytes; i++) {
-        encodeByte(hexStream.getData(i));
+        encodeByte(dataStream.at(i));
+        //encodeByte(hexStream.getData(i));
     }
     // Short termination cycle
     audioCodec.generateWave(3000.0, 1.0, 0.0, 4); 

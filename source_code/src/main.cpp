@@ -50,6 +50,7 @@ int main(int argc, char* argv[]) {
              showHelp = false,
              showVersion = false;
         std::vector<uint8_t> dataStream;
+        dataStream.reserve(65536);
         std::vector<int32_t> audioStream;
 
         uint8_t chksum = 0;
@@ -58,7 +59,6 @@ int main(int argc, char* argv[]) {
         std::string inputFilePath = "data.hex";
         std::string outputFilePath = "data.wav";
 
-        //ConsoleOutput msgHandler;       // Class instance to process command line messages
         TapeLoaderFault tapFault;        // Class for exeption handling on TapeLoader faults
         
         ma_result result;                // Variable declaration for miniaudio interface and decode
@@ -114,8 +114,7 @@ int main(int argc, char* argv[]) {
 
         // Load hex file
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Load hex-file...");
-        std::ifstream hexFile;
-        hexFileHandler hexFiHa(hexFile, inputFilePath);
+        hexFileHandler hexFiHa(dataStream, inputFilePath);
         hexFiHa.parseFile();
 
         uint16_t dataLength = hexFiHa.getDataType();
@@ -143,7 +142,7 @@ int main(int argc, char* argv[]) {
         wavFiHa.configFile();
         ProcessAudio ProAud(wavFiHa);
         AudioCodec audioCodec(audioStream, sampleRate, bitDepth);
-        Profi5E profi5e(audioCodec, hexFiHa);
+        Profi5E profi5e(audioCodec, dataStream);
         // Sample audio data
         switch (targetPlatform) {
         case 0:                                           
@@ -167,7 +166,7 @@ int main(int argc, char* argv[]) {
             ProAud.encodeByteMPF(chksum);
             ProAud.processCycles(2000, 4000);             // Middle sync
             for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeByteMPF(hexFiHa.getData(i));
+                ProAud.encodeByteMPF(dataStream.at(i));
             }
             ProAud.processCycles(2000, 4000);             // End sync
             break;
@@ -182,8 +181,8 @@ int main(int argc, char* argv[]) {
             ProAud.encodeHexKIM1((endAddress & 0xFF));    // Memory end address
             ProAud.encodeHexKIM1((endAddress >> 8));
             for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeHexKIM1(hexFiHa.getData(i));
-                checksumKIM += hexFiHa.getData(i);
+                ProAud.encodeHexKIM1(dataStream.at(i));
+                checksumKIM += dataStream.at(i);
             }
             ProAud.encodeByteKIM1(0x2F);                  // Data termination
             checksumKIM = checksumKIM +                   // Checksum calculation (CheckSum8 Modulo 256)
@@ -214,7 +213,7 @@ int main(int argc, char* argv[]) {
             ProAud.encodeByteLC80(chksum);
             ProAud.processCycles(2000, 4000);             // Middle sync
             for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeByteLC80(hexFiHa.getData(i));
+                ProAud.encodeByteLC80(dataStream.at(i));
             }
             ProAud.processCycles(2000, 4000);             // End sync
             break;

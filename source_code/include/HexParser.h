@@ -13,11 +13,11 @@
 #include "ConsoleOutput.h"
 
 class hexFileHandler {
-    std::ifstream& hexFile;
-    std::vector<uint8_t> rowData;
-    std::vector<uint8_t> dataBuffer;
-    std::string asciiRowData;
+    std::vector<uint8_t>& dataStream;
     std::string path;
+    std::ifstream hexFile;
+    std::vector<uint8_t> rowData;
+    std::string asciiRowData;
 
     uint16_t rowStartAddr = 0, rowEndAddr = 0, rowDataType = 0, rowByteCount = 0;
     uint16_t startAddr = 0, endAddr = 0, absByteCount = 0, fileDataType = 0;
@@ -25,7 +25,7 @@ class hexFileHandler {
     bool hasStartAddr = false;
 
 public:
-    explicit hexFileHandler(std::ifstream&, const std::string);
+    explicit hexFileHandler(std::vector<uint8_t>&, const std::string);
     bool readRecord();
     bool parseRecord(bool& endOfFile);
     bool verifyChecksum() const;
@@ -34,5 +34,4 @@ public:
     uint16_t getEndAddress() const;
     uint16_t getAbsDataLen() const;
     uint16_t parseFile();
-    uint8_t getData(uint16_t byteNumber) const;
 };

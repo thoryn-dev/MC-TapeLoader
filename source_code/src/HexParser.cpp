@@ -3,7 +3,7 @@
 
 #include "HexParser.h"
 
-hexFileHandler::hexFileHandler(std::ifstream& file, const std::string path) : hexFile(file), path(path) {
+hexFileHandler::hexFileHandler(std::vector<uint8_t>& dataStream, const std::string path) : dataStream(dataStream), path(path){
     hexFile.open(path, std::ios::in);
     if (!hexFile.is_open()) {
         msgHandler.sendMessage(path, 0, 0, ConsoleOutput::MessageType::isError,"Could not open HEX-file or path does not exist!");
@@ -23,7 +23,7 @@ uint16_t hexFileHandler::getEndAddress() const {
 }
 
 uint16_t hexFileHandler::getAbsDataLen() const {
-    return static_cast<uint16_t>(dataBuffer.size());
+    return static_cast<uint16_t>(dataStream.size());
 }
 
 bool hexFileHandler::verifyChecksum() const {
@@ -121,7 +121,7 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
         endAddr = static_cast<uint16_t>(rowEndAddr - 1);
 
         for (uint16_t i = 0; i < rowByteCount; ++i) {
-            dataBuffer.push_back(rowData[4 + i]);
+            dataStream.push_back(rowData[4 + i]);
         }
     }
 
@@ -134,8 +134,4 @@ uint16_t hexFileHandler::parseFile() {
         parseRecord(endOfFile);
     }
     return getAbsDataLen();
-}
-
-uint8_t hexFileHandler::getData(uint16_t byteNumber) const {
-    return dataBuffer.at(byteNumber);
 }
