@@ -6,7 +6,7 @@
 constexpr double TWO_POW_64 = 18446744073709551616.0;
 constexpr double TWO_PI = 2.0 * std::numbers::pi;
 
-AudioCodec::AudioCodec(std::vector<int32_t>& audioStream, const int audioSampleRate, const int audioResolution) : audioStream(audioStream), audioSampleRate(audioSampleRate), audioResolution(audioResolution){
+AudioCodec::AudioCodec(std::vector<float>& audioStream, const int audioSampleRate, const int audioResolution) : audioStream(audioStream), audioSampleRate(audioSampleRate), audioResolution(audioResolution){
 
 }
 
@@ -19,11 +19,15 @@ AudioCodec::~AudioCodec() {};
 void AudioCodec::masterOscillator(const double cwFrequency){
     uint64_t phaseIncrement = std::llround(cwFrequency / audioSampleRate * TWO_POW_64);
     double circularVector = phaseAccu1 / TWO_POW_64 * TWO_PI;
-    sinLo = std::sin(circularVector);
-    cosLo = std::cos(circularVector);
+    sinLo = std::sin(circularVector) * amplitude;
+    cosLo = std::cos(circularVector) * amplitude;
     // Calculating phase steps from frequency and sample rate
     phaseAccu1 += phaseIncrement;
     return;
+}
+
+void AudioCodec::setMaximumAmplitude(const double maxAmplitude){
+    amplitude = maxAmplitude;
 }
 
 double AudioCodec::IqModulator(double iPart, double qPart){
@@ -63,11 +67,11 @@ double AudioCodec::uModulator (const double amSignal, const double fmSignal, con
 }
 
 void AudioCodec::generateWave(const double frequency, const double amplidute, const double phase, const uint32_t cycles){
-    uint64_t cycleCounter = std::round(48000.0 /  frequency * cycles); // sampleRate
+    uint64_t cycleCounter = std::round(audioSampleRate /  frequency * cycles); // sampleRate
     for (uint64_t i = 0; i < cycleCounter; i++)
     {
-        masterOscillator(frequency);        
-        audioStream.push_back((uModulator(amplidute, 0.0, phase, 0.0)) * (std::pow(2,31))-1);
+        masterOscillator(frequency);
+        audioStream.push_back(uModulator(amplidute, 0.0, phase, 0.0));
     }
     return;
 }
@@ -90,8 +94,7 @@ void AudioCodec::generateSilence(const double duration){
     uint64_t cycleCounter = std::round(audioSampleRate * duration);
     for (uint64_t i = 0; i < cycleCounter; i++)
     {
-        audioStream.push_back(0);
+        audioStream.push_back(0.0f);
     }
     return;
 }
-// Bei FM wird ein Hilfsozillator benötigt, dessen frequenzänderung der modulation entspricht.

@@ -15,19 +15,22 @@ Options:
                             1 = MPF-1
                             2 = KIM-1
                             3 = LC-80
-  -p, --programnumber     Program number
+  -p, --programnumber     Program number (default: 1)
+  -g, --gain              Volume for soundcard playback with
+                          range from 0 to -60 dBFS
+                          (default: 10 dBFS)
   -s, --samplerate        Sample rate for WAV output file
                              44100 kHz
                              48000 kHz (default)
                              96000 kHz
                             192000 kHz
   -r, --resolution        Resolution for WAV output file
-                             8 bit (default)
-                            16 bit
+                             8 bit
+                            16 bit (default)
                             24 bit
                             32 bit
-  -a, --audioout          Playback WAV file direct on soundcard
-                          audio output
+  -a, --audioout          Playback encoded data direct on soundcard
+  -w, --wavfile           Also stores WAV file despite soundcard output
   -d, --directout         Start audio output without confirmation
   -h, --help              Displays this help and exits the program
   -v, --version           Shows the actual version and exits the program
@@ -37,7 +40,7 @@ data.wav are used. data.hex must be located in the same directory
 as TapeLoader.
 
 Example:
-  TapeLoader -t 2 -n 1 -s 48000 -r 8 -d
+  TapeLoader -t 2 -n 1 -s 48000 -r 8 -d -g -20
 
 )";
 }

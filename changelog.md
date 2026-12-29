@@ -8,9 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 ## [Unreleased]
 
 ### Added
-- 
+- add silent preamble and epilogue to audio data to prevent data truncation
+- implement new audio codec engine that utilize an I/Q modulator for more flexibility
+- Audio output gain control via parameter (-g / --gain)
 
 ### Changed
+- change signal form to sinusoidal to prevent overshot and ringing
 - change terminal messages to fit IDE problem matcher
 
 ### Deprecated

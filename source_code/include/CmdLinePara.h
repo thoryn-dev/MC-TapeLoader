@@ -18,6 +18,7 @@ public:
 	int getNumberOfCommands() const;
     CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, bool&);
 	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, int&);
+	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, float&);
 	CheckCommandStatus checkCommand(std::initializer_list<std::string_view>, std::string&);
 	bool getRemainingCommand() const;
 private:

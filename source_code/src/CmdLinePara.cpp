@@ -13,7 +13,7 @@ int CommandLine::getNumberOfCommands() const {
 }
 
 
-// Function overloading
+// Function overloading for bool values
 CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, bool& value){
 	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)
@@ -28,6 +28,7 @@ CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list
 	return CommandLine::CheckCommandStatus::NoParameter;
 }
 
+// Function overloading for int values
 CommandLine::CheckCommandStatus CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, int& value){
 	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)
@@ -51,6 +52,31 @@ CommandLine::CheckCommandStatus CommandLine::checkCommand(std::initializer_list<
 	return CommandLine::CheckCommandStatus::NoParameter;
 }
 
+// Function overloading for float values
+CommandLine::CheckCommandStatus CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, float& value){
+	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
+		for (std::string_view id : identifier)
+		{
+			if (parameterString[parameterIndex] == id){
+				// Auswertung prüfen
+				if (parameterIndex + 1 >= parameterCount) {
+    				return CheckCommandStatus::ValueInvalid;
+				}
+				try {
+					value = std::stof(parameterString[parameterIndex + 1]);
+					parameterProcessed = parameterProcessed - 2;
+					return CheckCommandStatus::ValueValid;
+				}
+				catch (...) {
+					return CheckCommandStatus::ValueInvalid;
+				}				
+			}
+		}
+	}
+	return CommandLine::CheckCommandStatus::NoParameter;
+}
+
+// Function overloading for string values
 CommandLine::CheckCommandStatus  CommandLine::checkCommand(std::initializer_list<std::string_view> identifier, std::string& value){
 	for (int parameterIndex = 1; parameterIndex < parameterCount; parameterIndex++) {
 		for (std::string_view id : identifier)

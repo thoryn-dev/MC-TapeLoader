@@ -9,18 +9,20 @@
 
 class AudioCodec {
     private:
-        std::vector<int32_t>& audioStream;
+        std::vector<float>& audioStream;
         int audioSampleRate;
-        int audioResolution;        
+        int audioResolution;
+        double amplitude = 1.0;
         double sinLo = 0;
         double cosLo = 0;
         uint64_t phaseAccu1 = 0;    // Phase accumulator nc oscillator
         uint64_t phaseAccu2 = 0;    // Phase accumulator fModulator
         uint64_t phaseAccu3 = 0;    // Phase accumulator fModulator        
     public:
-        AudioCodec(std::vector<int32_t>&, const int, const int);
+        AudioCodec(std::vector<float>&, const int, const int);
         ~AudioCodec();
         void masterOscillator(const double);
+        void setMaximumAmplitude(const double);
         double IqModulator(double, double);
         double aModulator(double);
         double fModulator(double, double);
