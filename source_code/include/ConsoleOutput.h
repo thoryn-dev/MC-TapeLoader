@@ -29,7 +29,7 @@ public:
     void progressBar(const int);
 };
 
-class TapeLoaderFault : public std::exception {
+class FaultHandler : public std::exception {
 public:
     const char* what() const noexcept override {
         return "";

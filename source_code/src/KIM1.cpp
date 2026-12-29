@@ -3,15 +3,14 @@
 
 #include "KIM1.h"
 
-
-KIM1::KIM1(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {
-
-}
+KIM1::KIM1(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {}
 
 KIM1::~KIM1() {}
 
 void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddress, uint16_t numberOfBytes){
     uint8_t checksum = 0;
+    // Insert preamble without signal
+    audioCodec.generateSilence(1);
     // Generate lead sync sequence by sending 0x16 100 times
     for (int i = 0; i < 100; i++) {
         encodeByte(0x16);
@@ -45,6 +44,8 @@ void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddres
     // Send end two snych characters 'EOT' (0x04)
     encodeByte(0x04);
     encodeByte(0x04);
+    // Insert epilogue without signal
+    audioCodec.generateSilence(1);
 }
 
 void KIM1::encodeBit(bool inBit) {
@@ -57,7 +58,6 @@ void KIM1::encodeBit(bool inBit) {
         audioCodec.generateWave(2415.459, 1.0, 0.0, 12); // 2415.459 Hz = 1 / (2,484 ms / 6 cycles)
     }
 }
-
 
 void KIM1::encodeByte(uint8_t inByte) {
     bool bitStream = false;

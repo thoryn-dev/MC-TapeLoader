@@ -6,7 +6,7 @@
 constexpr double TWO_POW_64 = 18446744073709551616.0;
 constexpr double TWO_PI = 2.0 * std::numbers::pi;
 
-AudioCodec::AudioCodec(std::vector<int32_t>& audioStream, const int sampleRate, const int bitDepth) : audioStream(audioStream), sampleRate(sampleRate), bitDepth(bitDepth){
+AudioCodec::AudioCodec(std::vector<int32_t>& audioStream, const int audioSampleRate, const int audioResolution) : audioStream(audioStream), audioSampleRate(audioSampleRate), audioResolution(audioResolution){
 
 }
 
@@ -17,7 +17,7 @@ AudioCodec::~AudioCodec() {};
 // The phase accumulator ist calculated in uint64_t to prevent phase
 // drifts and makes it obsoltet do deal with over- and underflow
 void AudioCodec::masterOscillator(const double cwFrequency){
-    uint64_t phaseIncrement = std::llround(cwFrequency / sampleRate * TWO_POW_64);
+    uint64_t phaseIncrement = std::llround(cwFrequency / audioSampleRate * TWO_POW_64);
     double circularVector = phaseAccu1 / TWO_POW_64 * TWO_PI;
     sinLo = std::sin(circularVector);
     cosLo = std::cos(circularVector);
@@ -36,7 +36,7 @@ double AudioCodec::aModulator(double amSignal){
 
 // Frequency modulator
 double AudioCodec::fModulator(double fmSignal, double fmDeviation){
-    int64_t phaseIncrement = std::llround(fmDeviation / sampleRate * fmSignal * TWO_POW_64);
+    int64_t phaseIncrement = std::llround(fmDeviation / audioSampleRate * fmSignal * TWO_POW_64);
     double circularVector = phaseAccu2 / TWO_POW_64 * TWO_PI;
     double lsinLo = std::sin(circularVector);
     double lcosLo = std::cos(circularVector);
@@ -53,7 +53,7 @@ double AudioCodec::pModulator(double pmSignal){
 
 // Universal Modulator
 double AudioCodec::uModulator (const double amSignal, const double fmSignal, const double pmSignal, const double fmDeviation){
-    int64_t phaseIncrement = std::llround(fmDeviation / sampleRate * fmSignal * TWO_POW_64);
+    int64_t phaseIncrement = std::llround(fmDeviation / audioSampleRate * fmSignal * TWO_POW_64);
     double circularVector = (phaseAccu3 / TWO_POW_64 + pmSignal / 2)* TWO_PI;
     double lsinLo = std::sin(circularVector);
     double lcosLo = std::cos(circularVector);
@@ -86,4 +86,12 @@ float AudioCodec::getCosLo(){
     return cosLo;
 };
 
+void AudioCodec::generateSilence(const double duration){
+    uint64_t cycleCounter = std::round(audioSampleRate * duration);
+    for (uint64_t i = 0; i < cycleCounter; i++)
+    {
+        audioStream.push_back(0);
+    }
+    return;
+}
 // Bei FM wird ein Hilfsozillator benötigt, dessen frequenzänderung der modulation entspricht.

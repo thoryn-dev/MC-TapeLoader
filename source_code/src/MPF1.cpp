@@ -3,29 +3,14 @@
 
 #include "MPF1.h"
 
-MPF1::MPF1(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {
-
-}
+MPF1::MPF1(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {}
 
 MPF1::~MPF1() {}
 
-
-
-
-
-
-
-
-
-                         // Middle sync
-
-                         // End sync
-
-
-
-
 void MPF1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddress, uint16_t numberOfBytes){
     uint8_t chksum = 0;
+    // Insert preamble without signal
+    audioCodec.generateSilence(1);
     // Generate lead sync sequence 1 kHz with 4000 cycles
     audioCodec.generateWave(1000.0, 1, 0.0, 4000);
     // Send program number (low byte send first)
@@ -53,6 +38,8 @@ void MPF1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddres
     }
     // Generate end sync sequence 2 kHz with 4000 cycles
     audioCodec.generateWave(2000.0, 1.0, 0.0, 4000);
+    // Insert epilogue without signal
+    audioCodec.generateSilence(1);
 }
 
 void MPF1::encodeBit(bool inBit) {

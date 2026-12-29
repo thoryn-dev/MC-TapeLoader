@@ -18,7 +18,7 @@ void ConsoleOutput::sendMessage(std::string_view fileName, uint32_t rowNumber, u
         std::cerr << outMessage;
     }
     if (messageType == MessageType::isError){
-        throw TapeLoaderFault{}; // If message is an error the TapeLoader will be quit
+        throw FaultHandler{}; // If message is an error the TapeLoader will be quit
     }
 }
 

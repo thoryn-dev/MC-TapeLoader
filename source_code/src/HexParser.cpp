@@ -3,30 +3,34 @@
 
 #include "HexParser.h"
 
-hexFileHandler::hexFileHandler(std::vector<uint8_t>& dataStream, const std::string path) : dataStream(dataStream), path(path){
+HexFileParser::HexFileParser(std::vector<uint8_t>& dataStream, const std::string path) : dataStream(dataStream), path(path){
+
+}
+
+void HexFileParser::openHexFile(){
     hexFile.open(path, std::ios::in);
     if (!hexFile.is_open()) {
         msgHandler.sendMessage(path, 0, 0, ConsoleOutput::MessageType::isError,"Could not open HEX-file or path does not exist!");
     }
 }
 
-uint16_t hexFileHandler::getDataType() const {
+uint16_t HexFileParser::getDataType() const {
     return fileDataType;
 }
 
-uint16_t hexFileHandler::getStartAddress() const {
+uint16_t HexFileParser::getStartAddress() const {
     return startAddr;
 }
 
-uint16_t hexFileHandler::getEndAddress() const {
+uint16_t HexFileParser::getEndAddress() const {
     return endAddr;
 }
 
-uint16_t hexFileHandler::getAbsDataLen() const {
+uint16_t HexFileParser::getAbsDataLen() const {
     return static_cast<uint16_t>(dataStream.size());
 }
 
-bool hexFileHandler::verifyChecksum() const {
+bool HexFileParser::verifyChecksum() const {
     if (rowData.size() < 5) return false;
     size_t totalBytes = rowData.size();
     uint8_t sum = 0;
@@ -37,7 +41,7 @@ bool hexFileHandler::verifyChecksum() const {
     return rowData[totalBytes - 1] == expectedChecksum;
 }
 
-bool hexFileHandler::readRecord() {
+bool HexFileParser::readRecord() {
     while (getline(hexFile, asciiRowData)) {
         ++lineNumber;
 
@@ -84,7 +88,7 @@ bool hexFileHandler::readRecord() {
     return false;
 }
 
-bool hexFileHandler::parseRecord(bool& endOfFile) {
+bool HexFileParser::parseRecord(bool& endOfFile) {
     endOfFile = false;
 
     if (!readRecord()) {
@@ -128,7 +132,7 @@ bool hexFileHandler::parseRecord(bool& endOfFile) {
     return true;
 }
 
-uint16_t hexFileHandler::parseFile() {
+uint16_t HexFileParser::parseFile() {
     bool endOfFile = false;
     while (!endOfFile) {
         parseRecord(endOfFile);

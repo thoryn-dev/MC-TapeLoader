@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(TapeLoader
     src/main.cpp
-    src/AudioParser.cpp
     src/HexParser.cpp
     src/CmdLinePara.cpp
     src/Helper.cpp

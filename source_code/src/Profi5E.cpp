@@ -3,13 +3,13 @@
 
 #include "Profi5E.h"
 
-Profi5E::Profi5E(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {
-
-}
+Profi5E::Profi5E(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCodec(audioCodec), dataStream(dataStream) {}
 
 Profi5E::~Profi5E() {}
 
 void Profi5E::SendData(int programNumber, uint16_t startAddress, uint16_t endAddress, uint16_t numberOfBytes){
+    // Insert preamble without signal
+    audioCodec.generateSilence(1);
     // Generate lead sync sequence 1 kHz with 7000 cycles
     audioCodec.generateWave(1000.0, 1, 0.0, 7000);
     // Send program number (low byte send first)
@@ -33,6 +33,8 @@ void Profi5E::SendData(int programNumber, uint16_t startAddress, uint16_t endAdd
     audioCodec.generateWave(3000.0, 1.0, 0.0, 4); 
     // Generate end sync sequence 2 kHz with 2700 cycles
     audioCodec.generateWave(2000.0, 1.0, 0.0, 2700);
+    // Insert epilogue without signal
+    audioCodec.generateSilence(1);
 }
 
 void Profi5E::encodeBit(bool inBit) {

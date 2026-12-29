@@ -10,8 +10,8 @@
 class AudioCodec {
     private:
         std::vector<int32_t>& audioStream;
-        int sampleRate;
-        int bitDepth;        
+        int audioSampleRate;
+        int audioResolution;        
         double sinLo = 0;
         double cosLo = 0;
         uint64_t phaseAccu1 = 0;    // Phase accumulator nc oscillator
@@ -27,6 +27,7 @@ class AudioCodec {
         double pModulator(double);
         double uModulator (const double, const double, const double, const double);
         void generateWave(const double, const double, const double, const uint32_t);
+        void generateSilence(const double);
 
         void resetPhase();
         float getSinLo();

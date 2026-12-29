@@ -12,7 +12,7 @@
 
 #include "ConsoleOutput.h"
 
-class hexFileHandler {
+class HexFileParser {
     std::vector<uint8_t>& dataStream;
     std::string path;
     std::ifstream hexFile;
@@ -25,7 +25,8 @@ class hexFileHandler {
     bool hasStartAddr = false;
 
 public:
-    explicit hexFileHandler(std::vector<uint8_t>&, const std::string);
+    explicit HexFileParser(std::vector<uint8_t>&, const std::string);
+    void openHexFile();
     bool readRecord();
     bool parseRecord(bool& endOfFile);
     bool verifyChecksum() const;

@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string>
 
-#include "AudioParser.h"
 #include "HexParser.h"
 #include "CmdLinePara.h"
 #include "Helper.h"
@@ -37,53 +36,62 @@ void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uin
 }
 
 int main(int argc, char* argv[]) {
-    try
-    {
+    try {
+#pragma region Global variable declaration
         // Miscellaneous variables
         constexpr std::string_view programVersion = "1.2.0 limping penguin";
         constexpr std::string_view platformName[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
-
         // Variables for configuration initialized with default values
-        int sampleRate = 48000,    // Audio format configuration
-            bitDepth = 8,    
-            targetPlatform = 0,    // Program configuration
-            progNumber = 1;      
-        bool PlayAudio = false,
-             noQuery = false,
-             showHelp = false,
-             showVersion = false;
+        int audioSampleRate = 48000,              // Audio sample rate (default: 48000 Hz)
+            audioResolution = 8,                  // Audio resolution (default: 8 bit)
+            targetPlatform = 0,                   // Target platform (default: 0 - Profi-5E)
+            programNumber = 1;                    // Program Number (default: 1)
+        bool PlayAudio = false,                   // Flag = true - play audio direct on soundcard
+             noQuery = false,                     // Flag = true - start playback direct after conversion
+             showHelp = false,                    // Flag = true - show help screen and exit
+             showVersion = false;                 // Flag = true - show version text and exit
+        std::string inputFilePath = "data.hex";   // Store path to input hex file
+        std::string outputFilePath = "data.wav";  // Store path to output wav file
+        // Buffer to store hex and audio data
         std::vector<uint8_t> dataStream;
         dataStream.reserve(65536);
         std::vector<int32_t> audioStream;
+#pragma endregion
 
-        std::string inputFilePath = "data.hex";
-        std::string outputFilePath = "data.wav";
-
-        TapeLoaderFault tapFault;        // Class for exeption handling on TapeLoader faults
-        
-        ma_result result;                // Variable declaration for miniaudio interface and decode
-        ma_audio_buffer audioBuffer;
-        ma_audio_buffer_config bufferConfig;
-        ma_device_config deviceConfig;
-        ma_device device;
-
-        CommandLine CmdLine(argc, argv); // Class instance to process command line parameters
-
-        checkSyntax(CmdLine.checkCommand({"-h", "--help"}, showHelp),"-h / --help");                      // Shows help text on terminal
-        checkSyntax(CmdLine.checkCommand({"-v", "--version"}, showVersion), "-v / --version");            // Shows version text on terminal
-        checkSyntax(CmdLine.checkCommand({"-s", "--samplerate"},sampleRate), "-s / --samplerate");        // Set audio sample rate
-        checkSyntax(CmdLine.checkCommand({"-r", "--resolution"}, bitDepth), "-r / --resolution");         // Set audio resolution
-        checkSyntax(CmdLine.checkCommand({"-t", "--target"}, targetPlatform), "-t / --target");           // Select target platform
-        checkSyntax(CmdLine.checkCommand({"-p", "--programnumber"}, progNumber), "-p / --programnumber"); // Set program ID
-        checkSyntax(CmdLine.checkCommand({"-a", "--audioout"}, PlayAudio), "-a / --audioout");            // Only create WAV without playing
-        checkSyntax(CmdLine.checkCommand({"-d", "--directout"}, noQuery), "-d / --directout");            // Start playing audio without query
-        checkSyntax(CmdLine.checkCommand({"-i", "--inputfile"}, inputFilePath), "-i / --inputfile");      // Path to input hex file
-        checkSyntax(CmdLine.checkCommand({"-o", "--outputfile"}, outputFilePath), "-o / --outputfile");   // Path to output wav file
-
+#pragma region Parse command line parameter and configure program
+        // Class instance to process command line parameters
+        CommandLine CmdLine(argc, argv);
+        // Get command line parameter and assign config to variables
+        checkSyntax(CmdLine.checkCommand({"-h", "--help"}, showHelp),"-h / --help");                         // Shows help text on terminal
+        checkSyntax(CmdLine.checkCommand({"-v", "--version"}, showVersion), "-v / --version");               // Shows version text on terminal
+        checkSyntax(CmdLine.checkCommand({"-s", "--samplerate"},audioSampleRate), "-s / --samplerate");      // Set audio sample rate
+        checkSyntax(CmdLine.checkCommand({"-r", "--resolution"}, audioResolution), "-r / --resolution");     // Set audio resolution
+        checkSyntax(CmdLine.checkCommand({"-t", "--target"}, targetPlatform), "-t / --target");              // Select target platform
+        checkSyntax(CmdLine.checkCommand({"-p", "--programnumber"}, programNumber), "-p / --programnumber"); // Set program ID
+        checkSyntax(CmdLine.checkCommand({"-a", "--audioout"}, PlayAudio), "-a / --audioout");               // Only create WAV without playing
+        checkSyntax(CmdLine.checkCommand({"-d", "--directout"}, noQuery), "-d / --directout");               // Start playing audio without query
+        checkSyntax(CmdLine.checkCommand({"-i", "--inputfile"}, inputFilePath), "-i / --inputfile");         // Path to input hex file
+        checkSyntax(CmdLine.checkCommand({"-o", "--outputfile"}, outputFilePath), "-o / --outputfile");      // Path to output wav file
         // Checking whether all parameters have been processed
         if (CmdLine.getRemainingCommand() == true){
             msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unknown parameter!");
         }
+        // Plausibility check of the values ​​(prevents, for example, out-of-bounds accesses)
+        if (targetPlatform < 0 || targetPlatform > 3) {
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Target platform (-t / --target) must be between 0 and 3!");
+        }
+        if (audioSampleRate != 44100 && audioSampleRate != 48000 && audioSampleRate != 96000 && audioSampleRate != 192000) {
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported sample rate parameter (-s / --samplerate)!");
+        }
+        if (audioResolution != 8 && audioResolution != 16 && audioResolution != 24 && audioResolution != 32) {
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported resolution parameter (-r / --resolution)!");
+        }
+        if (programNumber < 0 || programNumber > 65535) { // Todo: Check if all platforms use 16 bit program numbers
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
+        }
+#pragma endregion
+
+#pragma region Functions to show help and version screen
         // Call function to shows help text on terminal
         if (showHelp) {
             printHelp();
@@ -94,85 +102,82 @@ int main(int argc, char* argv[]) {
             printVersion();
             return 0;
         }
+#pragma endregion
 
-        // Plausibility check of the values ​​(prevents, for example, out-of-bounds accesses)
-        if (targetPlatform < 0 || targetPlatform > 3) {
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Target platform (-t / --target) must be between 0 and 3!");
-        }
-        if (sampleRate != 44100 && sampleRate != 48000 && sampleRate != 96000 && sampleRate != 192000) {
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported sample rate parameter (-s / --samplerate)!");
-        }
-        if (bitDepth != 8 && bitDepth != 16 && bitDepth != 24 && bitDepth != 32) {
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported resolution parameter (-r / --resolution)!");
-        }
-        if (progNumber < 0 || progNumber > 65535) { // Check if all platforms use 16 bit program numbers
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
-        }
-
+#pragma region Start main part and initialize necessary classes
         // Start screen and license notice
         msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, std::format("TapeLoader Version: {}", programVersion));
+        // Initialize class for exeption handling on TapeLoader faults
+        FaultHandler faultHandler;
+        // Initialize miniaudio library
+        ma_result result;
+        ma_audio_buffer audioBuffer;
+        ma_audio_buffer_config bufferConfig;
+        ma_device_config deviceConfig;
+        ma_device device;
+        // Initialize hex file parser
+        HexFileParser hexFileParser(dataStream, inputFilePath);
+        // Initialize audio encoder
+        AudioCodec audioCodec(audioStream, audioSampleRate, audioResolution);
+#pragma endregion
 
-        // Load hex file
+#pragma region Parsing hex file to data buffer and print meta data
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Load hex-file...");
-        hexFileHandler hexFiHa(dataStream, inputFilePath);
-        hexFiHa.parseFile();
-
-        uint16_t dataLength = hexFiHa.getDataType();
-        uint16_t startAddress = hexFiHa.getStartAddress();
-        uint16_t endAddress = hexFiHa.getEndAddress();
-        uint16_t numberOfBytes = hexFiHa.getAbsDataLen();
+        // Open hex file
+        hexFileParser.openHexFile();
+        // Parse hex file in data buffer
+        hexFileParser.parseFile();
+        // Get hex file meta data from parser
+        uint16_t dataLength = hexFileParser.getDataType();
+        uint16_t startAddress = hexFileParser.getStartAddress();
+        uint16_t endAddress = hexFileParser.getEndAddress();
+        uint16_t numberOfBytes = hexFileParser.getAbsDataLen();
+        // Show hex file meta data on screen
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("File format: {:d} bit", dataLength));
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("Start address: 0x{:X}", startAddress));
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("End address: 0x{:X}", endAddress));
         msgHandler.sendMessage(inputFilePath, 0, 0, ConsoleOutput::MessageType::isData, std::format("Count of bytes: {:d}", numberOfBytes));
-        // std::hex std::dec
-        // Open audio .wav file
-        msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Open audio file...");
-        std::ofstream audioFile;
-        wavFileHandler wavFiHa(audioFile, outputFilePath, sampleRate, bitDepth);
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Samplerate: {:d} Hz", sampleRate));
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Resolution: {:d} bit", bitDepth));
+#pragma endregion
 
-        // Creating audio data from hex file input data
-        msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Processing audio file...");
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Platform: {}", platformName[targetPlatform]));
-        msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isData, std::format("Program number: {:d} (0x{:X})", progNumber, progNumber));
-
-        // Configure .wav Header
-        wavFiHa.configFile();
-        ProcessAudio ProAud(wavFiHa);
-        AudioCodec audioCodec(audioStream, sampleRate, bitDepth);
-        
-        // Sample audio data
+#pragma region Select target platform and encode hex data into audio stream
+        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isMessage, "Process audio encoding...");
+        // Select target platform and start audio encoding
         switch (targetPlatform) {
-        case 0:{ // Profi-5E/50E                                 
+        case 0:{                               
             Profi5E profi5e(audioCodec, dataStream);
-            profi5e.SendData(progNumber, startAddress, endAddress, numberOfBytes);
+            profi5e.SendData(programNumber, startAddress, endAddress, numberOfBytes);
             break;
         }
         case 1:{
             MPF1 mpf1(audioCodec, dataStream);
-            mpf1.SendData(progNumber, startAddress, endAddress, numberOfBytes);           
+            mpf1.SendData(programNumber, startAddress, endAddress, numberOfBytes);           
             break;
         }
-        case 2:{ // KIM-1
+        case 2:{
             KIM1 kim1(audioCodec, dataStream);
-            kim1.SendData(progNumber, startAddress, endAddress, numberOfBytes);
+            kim1.SendData(programNumber, startAddress, endAddress, numberOfBytes);
             break;
         }
-        case 3:{ // LC-80
+        case 3:{
             LC80 lc80(audioCodec, dataStream);
-            lc80.SendData(progNumber, startAddress, endAddress, numberOfBytes);
+            lc80.SendData(programNumber, startAddress, endAddress, numberOfBytes);
             break;
         }
         default:
             break;
         }
-
-        // Close WAV file
-        wavFiHa.closeFile();
-        int audioDuration = wavFiHa.getDuration();
+        // Calculate playback duration from audio stream buffer
+        int audioDuration = audioStream.size() / audioSampleRate;
+        // Show audio meta data
+        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isData, std::format("Samplerate: {:d} Hz", audioSampleRate));
+        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isData, std::format("Resolution: {:d} bit", audioResolution));
+        // Creating audio data from hex file input data
+        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isData, std::format("Platform: {}", platformName[targetPlatform]));
+        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isData, std::format("Program number: {:d} (0x{:X})", programNumber, programNumber));
         msgHandler.sendMessage("Audio data", 0, 0, ConsoleOutput::MessageType::isInfo, std::format("Audio duration: {:d} s", audioDuration));
+#pragma endregion
+        
+
 
         // Transfer data via soundcard
         if (PlayAudio == true) {
@@ -201,7 +206,7 @@ int main(int argc, char* argv[]) {
         deviceConfig = ma_device_config_init(ma_device_type_playback);
         deviceConfig.playback.format   = ma_format_s32;
         deviceConfig.playback.channels = channels;
-        deviceConfig.sampleRate        = sampleRate; // Nutzt deine eingestellte Samplerate
+        deviceConfig.sampleRate        = audioSampleRate; // Nutzt deine eingestellte Samplerate
         deviceConfig.dataCallback      = data_callback;
         deviceConfig.pUserData         = &audioBuffer;
 
@@ -220,7 +225,7 @@ int main(int argc, char* argv[]) {
         }
 
         //msgHandler.progressBar(wavFiHa.getDuration());
-        msgHandler.progressBar(13);
+        msgHandler.progressBar(audioDuration);
 
         // Clean up audio interface
         ma_device_uninit(&device);
@@ -231,7 +236,7 @@ int main(int argc, char* argv[]) {
         msgHandler.sendMessage("General", 0, 0, ConsoleOutput::MessageType::isMessage, "Exit program.");
         return 0;
     }
-    catch(const TapeLoaderFault& e)
+    catch(const FaultHandler& e)
     {
         return 1;
     }
