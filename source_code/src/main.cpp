@@ -13,6 +13,9 @@
 #include "ConsoleOutput.h"
 #include "AudioCodec.h"
 #include "Profi5E.h"
+#include "MPF1.h"
+#include "KIM1.h"
+#include "LC80.h"
 
 // Check function of return values of checkCommand
 auto checkSyntax = [](CommandLine::CheckCommandStatus status, std::string_view paramName) {
@@ -52,9 +55,6 @@ int main(int argc, char* argv[]) {
         std::vector<uint8_t> dataStream;
         dataStream.reserve(65536);
         std::vector<int32_t> audioStream;
-
-        uint8_t chksum = 0;
-        uint16_t checksumKIM = 0;
 
         std::string inputFilePath = "data.hex";
         std::string outputFilePath = "data.wav";
@@ -142,81 +142,29 @@ int main(int argc, char* argv[]) {
         wavFiHa.configFile();
         ProcessAudio ProAud(wavFiHa);
         AudioCodec audioCodec(audioStream, sampleRate, bitDepth);
-        Profi5E profi5e(audioCodec, dataStream);
+        
         // Sample audio data
         switch (targetPlatform) {
-        case 0:                                           
-            // Profi-5E/50E
+        case 0:{ // Profi-5E/50E                                 
+            Profi5E profi5e(audioCodec, dataStream);
             profi5e.SendData(progNumber, startAddress, endAddress, numberOfBytes);
             break;
-        case 1:                                           // MPF-1
-            ProAud.processCycles(1000, 4000);             // Sync sequence
-            ProAud.encodeByteMPF(progNumber & 0xFF);      // Program number (low byte)
-            ProAud.encodeByteMPF(progNumber >> 8);        // Program number (high byte)
-            ProAud.encodeByteMPF((startAddress & 0xFF));  // Memory start address
-            ProAud.encodeByteMPF((startAddress >> 8));
-            ProAud.encodeByteMPF((endAddress & 0xFF));    // Memory end address
-            ProAud.encodeByteMPF((endAddress >> 8));
-            chksum = (progNumber & 0xFF) +                // Checksum calculation (CheckSum8 Modulo 256)
-                     (progNumber >> 8) +
-                     (startAddress & 0xFF) +
-                     (startAddress >> 8) +
-                     (endAddress & 0xFF) +
-                     (endAddress >> 8);
-            ProAud.encodeByteMPF(chksum);
-            ProAud.processCycles(2000, 4000);             // Middle sync
-            for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeByteMPF(dataStream.at(i));
-            }
-            ProAud.processCycles(2000, 4000);             // End sync
+        }
+        case 1:{
+            MPF1 mpf1(audioCodec, dataStream);
+            mpf1.SendData(progNumber, startAddress, endAddress, numberOfBytes);           
             break;
-        case 2:                                           // KIM-1
-            for (int i = 0; i < 100; i++) {               // Sync sequence
-                ProAud.encodeByteKIM1(0x16);
-            }
-            ProAud.encodeByteKIM1(0x2A);
-            ProAud.encodeHexKIM1(progNumber);             // Program number (low byte)
-            ProAud.encodeHexKIM1((startAddress & 0xFF));  // Memory start address
-            ProAud.encodeHexKIM1((startAddress >> 8));
-            ProAud.encodeHexKIM1((endAddress & 0xFF));    // Memory end address
-            ProAud.encodeHexKIM1((endAddress >> 8));
-            for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeHexKIM1(dataStream.at(i));
-                checksumKIM += dataStream.at(i);
-            }
-            ProAud.encodeByteKIM1(0x2F);                  // Data termination
-            checksumKIM = checksumKIM +                   // Checksum calculation (CheckSum8 Modulo 256)
-                          progNumber +
-                          (startAddress & 0xFF) +
-                          (startAddress >> 8) +
-                          (endAddress & 0xFF) +
-                          (endAddress >> 8) - 1;
-            ProAud.encodeByteKIM1(checksumKIM & 0x00FF);
-            ProAud.encodeByteKIM1(checksumKIM & 0xFF00);
-            ProAud.encodeByteKIM1(0x04);                  // End sync
-            ProAud.encodeByteKIM1(0x04);
+        }
+        case 2:{ // KIM-1
+            KIM1 kim1(audioCodec, dataStream);
+            kim1.SendData(progNumber, startAddress, endAddress, numberOfBytes);
             break;
-        case 3:                                           // LC-80
-            ProAud.processCycles(1000, 4000);             // Sync sequence
-            ProAud.encodeByteLC80(progNumber & 0xFF);     // Program number (low byte)
-            ProAud.encodeByteLC80(progNumber >> 8);       // Program number (high byte)
-            ProAud.encodeByteLC80((startAddress & 0xFF)); // Memory start address
-            ProAud.encodeByteLC80((startAddress >> 8));
-            ProAud.encodeByteLC80((endAddress & 0xFF));   // Memory end address
-            ProAud.encodeByteLC80((endAddress >> 8));
-            chksum = (progNumber & 0xFF) +                // Checksum calculation (CheckSum8 Modulo 256)
-                     (progNumber >> 8) +
-                     (startAddress & 0xFF) +
-                     (startAddress >> 8) +
-                     (endAddress & 0xFF) +
-                     (endAddress >> 8);
-            ProAud.encodeByteLC80(chksum);
-            ProAud.processCycles(2000, 4000);             // Middle sync
-            for (int i = 0; i < numberOfBytes; i++) {     // Programm data
-                ProAud.encodeByteLC80(dataStream.at(i));
-            }
-            ProAud.processCycles(2000, 4000);             // End sync
+        }
+        case 3:{ // LC-80
+            LC80 lc80(audioCodec, dataStream);
+            lc80.SendData(progNumber, startAddress, endAddress, numberOfBytes);
             break;
+        }
         default:
             break;
         }

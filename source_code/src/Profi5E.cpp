@@ -28,7 +28,6 @@ void Profi5E::SendData(int programNumber, uint16_t startAddress, uint16_t endAdd
     // Send data block from hex file
     for (int i = 0; i < numberOfBytes; i++) {
         encodeByte(dataStream.at(i));
-        //encodeByte(hexStream.getData(i));
     }
     // Short termination cycle
     audioCodec.generateWave(3000.0, 1.0, 0.0, 4); 
@@ -37,11 +36,11 @@ void Profi5E::SendData(int programNumber, uint16_t startAddress, uint16_t endAdd
 }
 
 void Profi5E::encodeBit(bool inBit) {
-    if (inBit == true) {
-        audioCodec.generateWave(2000.0, 1.0, 0.0, 4);
-    }
-    else if (inBit == false) {
+    if (inBit == false) {
         audioCodec.generateWave(3000.0, 1.0, 0.0, 6);
+    }
+    else if (inBit == true) {
+        audioCodec.generateWave(2000.0, 1.0, 0.0, 4);
     }
 }
 

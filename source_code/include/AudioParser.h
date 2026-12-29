@@ -51,14 +51,9 @@ protected:
 public:
     ProcessAudio(wavFileHandler&);
     void processCycles(int, int);
-    bool evenOddByte(uint8_t);
-    void encodeBit(bool);
     void encodeBitMPF(bool);
-    void encodeBitKIM1(bool);
     void encodeByte(uint8_t);
     void encodeByteMPF(uint8_t);
-    void encodeByteKIM1(uint8_t);
-    void encodeHexKIM1(uint8_t);
     void encodeBitLC80(bool);
     void encodeByteLC80(uint8_t);
 };

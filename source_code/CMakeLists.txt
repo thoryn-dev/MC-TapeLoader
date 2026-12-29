@@ -13,6 +13,9 @@ add_executable(TapeLoader
     src/ConsoleOutput.cpp
     src/AudioCodec.cpp
     src/Profi5E.cpp
+    src/MPF1.cpp
+    src/KIM1.cpp
+    src/LC80.cpp
     src/miniaudio_imp.cpp
 )
 
