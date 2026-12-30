@@ -15,7 +15,7 @@ add_executable(TapeLoader
     src/MPF1.cpp
     src/KIM1.cpp
     src/LC80.cpp
-    src/miniaudio_imp.cpp
+    src/miniaudio.cpp
 )
 
 # Makes the "include" folder known to all #include "..." calls

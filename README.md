@@ -2,7 +2,7 @@
 [![GitHub License](https://img.shields.io/badge/License-GPL_3.0_or_later-blue.svg)](LICENSE)
 ![C++ Standard](https://img.shields.io/badge/C%2B%2B-17%2F20-blue.svg)
 
-🇩🇪[German Version of Readme](README.de.md)
+🇩🇪[Deutsche Version der Readme](README.de.md)
 
 # TapeLoader for Various Microprocessor Boards
 
@@ -35,6 +35,8 @@ Work is still in progress. 👨🏻‍💻
     - KIM-1 (tested with [Retrofixer KIM-1 Emulator](https://retrofixer.it/en/kim-1/))
     - MPF-1 (not tested yet)
     - LC-80 (tested with [JKCEMU Emulator](http://www.jens-mueller.org/jkcemu/))
+
+Since I myself spent considerable time understanding the individual protocols and subsequently testing and troubleshooting them, I have documented the most important findings for each board in the file [technical-details.md](docs/technical-details.md). Unfortunately, not all descriptions are very informative, if any are even present.
 
 ## 💻 VS Code IDE Integration
 
@@ -72,19 +74,23 @@ Below is a list of all parameters and their possible values. Parameters that fal
                           2 = KIM-1
                           3 = LC-80
 -p, --programnumber     Program number to be transmitted along with the data
-                        (required for certain platforms)
+-g, --gain              Volume for soundcard playback with
+                        range from 0.0 to -60.0 dBFS
+                        (default: -10.0 dBFS)
 -s, --samplerate        Sample rate for the WAV output file
-                           44100 Hz
-                           48000 Hz (default)
+                           22050 kHz
+                           44100 kHz (default)
+                           48000 Hz
                            96000 Hz
                           192000 Hz
 -r, --resolution        Resolution for the WAV output file
-                           8 bit (default)
-                          16 bit
+                           8 bit
+                          16 bit (default)
                           24 bit
                           32 bit
 -a, --audioout          Outputs the audio track directly to the sound card
--d, --directout         Starts audio playback immediately without confirmation prompt
+-w, --wavfile           Also stores WAV file despite soundcard output
+-d, --directout         Start audio output without confirmation
 -h, --help              Displays the help text for the parameters
 -v, --version           Displays the current version of the program
 ```

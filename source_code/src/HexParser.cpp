@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
+// Copyright (C) 2026 M. Fiedler (thoryn-dev)
 
 #include "HexParser.h"
 
@@ -56,12 +56,12 @@ bool HexFileParser::readRecord() {
         }
 
         if (asciiRowData[0] != ':') {
-            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Missing ':' at start of record.");
+            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Missing ':' at start of record!");
         }
 
         size_t hexChars = asciiRowData.size() - 1;
         if (hexChars < 10 || (hexChars % 2) != 0) {
-            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Invalid HEX record length.");
+            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Invalid HEX record length!");
         }
 
         size_t byteCountTotal = hexChars / 2;
@@ -75,13 +75,13 @@ bool HexFileParser::readRecord() {
                 rowData.push_back(static_cast<uint8_t>(val));
             }
         } catch (...) {
-            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Invalid HEX characters.");
+            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Invalid HEX characters!");
         }
 
         // Check if the number of bytes matches the line length
         uint8_t declaredDataBytes = rowData[0];
         if (byteCountTotal != static_cast<size_t>(declaredDataBytes) + 5) {
-            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Byte count mismatch.");
+            msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"Byte count mismatch!");
         }
         return true;
     }
@@ -97,11 +97,11 @@ bool HexFileParser::parseRecord(bool& endOfFile) {
             endOfFile = true;
             return true;
         }
-        msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"No valid dataset found in hex-file.");
+        msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"No valid dataset found in hex-file!");
     }
 
     if (!verifyChecksum()) {
-        msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"HEX-file checksum error.");
+        msgHandler.sendMessage(path, lineNumber, 0, ConsoleOutput::MessageType::isError,"HEX-file checksum error!");
     }
 
     rowByteCount = rowData[0];

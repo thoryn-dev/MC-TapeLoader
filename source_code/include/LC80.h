@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
+// Copyright (C) 2026 M. Fiedler (thoryn-dev)
 
 #pragma once
 #include <stdint.h>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
+// Copyright (C) 2026 M. Fiedler (thoryn-dev)
 
 #include <thread>
 #include <stdio.h>
@@ -41,7 +41,7 @@ int main(int argc, char* argv[]) {
     try {
 #pragma region Global variable declaration
         // Miscellaneous variables
-        constexpr std::string_view programVersion = "1.2.0 limping penguin";
+        constexpr std::string_view programVersion = "1.3.0 (limping penguin)";
         constexpr std::string_view platformName[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
         // Variables for configuration initialized with default values
         bool PlayAudio = false,                   // Flag = true - play audio direct on soundcard
@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
              showHelp = false,                    // Flag = true - show help screen and exit
              showVersion = false,                 // Flag = true - show version text and exit
              additionalFile = false;              // Flag = true - additional wav file despite direct audio output
-        int audioSampleRate = 48000,              // Audio sample rate (default: 48000 Hz)
+        int audioSampleRate = 44100,              // Audio sample rate (default: 48000 Hz)
             audioResolution = 16,                 // Audio resolution (default: 16 bit)
             targetPlatform = 0,                   // Target platform (default: 0 - Profi-5E)
             programNumber = 1;                    // Program Number (default: 1)
@@ -91,9 +91,9 @@ int main(int argc, char* argv[]) {
             msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
         }
         if (outputVolume < -60.0f || outputVolume > 0.0f) {
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Volume (-g / --gain) must be between 0 and -60!");
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Volume (-g / --gain) must be between 0.0 and -60.0!");
         }
-        if (audioSampleRate != 44100 && audioSampleRate != 48000 && audioSampleRate != 96000 && audioSampleRate != 192000) {
+        if (audioSampleRate != 22050 && audioSampleRate != 44100 && audioSampleRate != 48000 && audioSampleRate != 96000 && audioSampleRate != 192000) {
             msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Unsupported sample rate parameter (-s / --samplerate)!");
         }
         if (audioResolution != 8 && audioResolution != 16 && audioResolution != 24 && audioResolution != 32) {
@@ -150,7 +150,7 @@ int main(int argc, char* argv[]) {
 #pragma endregion
 
 #pragma region Select target platform and encode hex data into audio stream
-        msgHandler.sendMessage("Audio Encoder", 0, 0, ConsoleOutput::MessageType::isMessage, "Process audio encoding...");
+        msgHandler.sendMessage("Audio encoder", 0, 0, ConsoleOutput::MessageType::isMessage, "Process audio encoding...");
         // Set maximum level in audio stream to 90% to prevent overshot and clipping
         audioCodec.setMaximumAmplitude(0.9);
         // Select target platform and start audio encoding
@@ -243,7 +243,7 @@ int main(int argc, char* argv[]) {
 
 #pragma region Save audiostream to wav file
         if (!PlayAudio || additionalFile) {
-            msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Store data to .wav file...");
+            msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, "Store data to wav file...");
 
             // 1. Zielformat anhand von audioResolution bestimmen
             ma_format targetFormat = ma_format_s16;
@@ -267,7 +267,7 @@ int main(int argc, char* argv[]) {
 
             ma_encoder encoder;
             if (ma_encoder_init_file(outputFilePath.c_str(), &encoderConfig, &encoder) != MA_SUCCESS) {
-                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Failed to initialize WAV encoder!");
+                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Failed to initialize wav encoder!");
             }
 
             // 3. Zielpuffer für die konvertierten Bytes reservieren
@@ -295,7 +295,7 @@ int main(int argc, char* argv[]) {
             ma_encoder_uninit(&encoder);
 
             if (writeResult != MA_SUCCESS) {
-                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Failed to write audio frames to WAV file!");
+                msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isError, "Failed to write audio frames to wav file!");
             } else {
                 msgHandler.sendMessage(outputFilePath, 0, 0, ConsoleOutput::MessageType::isMessage, std::format("Successfully saved to file."));
             }

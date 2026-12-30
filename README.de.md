@@ -36,6 +36,7 @@ Work is still in progress. 👨🏻‍💻
     - MPF-1 (noch nicht getestet)
     - LC-80 (getestet mit [JKCEMU Emulator](http://www.jens-mueller.org/jkcemu/))
 
+Da ich selbst teilweise lange mit dem Verstehen der einzelnen Protokolle und dem anschließenden Testen und der Fehlersuche verbracht habe, habe ich die wichtigsten Erkenntnisse zu den einzelnen Board in der Datei [technical-details.md](docs/technical-details.md) dokumentiert. Leider sind nicht alle Beschreibungen sher aufschlussreich, wenn überhaupt welche vorhanden sind.
 
 ## 💻 VS Code IDE-Integration
 
@@ -74,18 +75,22 @@ Nachfolgend sind alle Parameter mit ihren möglichen Werten aufgeführt. Paramet
                           2 = KIM-1
                           3 = LC-80
 -p, --programnumber     Programmnummer, die mitgesendet wird
-                        (notwendig bei einigen Plattformen)
+-g, --gain              Lautstärke für die Soundkartenausgabe
+                        im Bereich von 0.0 to -60.0 dBFS
+                        (Standard: -10.0 dBFS)
 -s, --samplerate        Abtastrate für die WAV-Ausgabedatei
-                           44100 Hz
-                           48000 Hz (Standard)
+                           22050 Hz
+                           44100 Hz (Standard)
+                           48000 Hz
                            96000 Hz
                           192000 Hz
 -r, --resolution        Auflösung für die WAV-Ausgabedatei
-                           8 Bit (Standard)
-                          16 Bit
+                           8 Bit
+                          16 Bit (Standard)
                           24 Bit
                           32 Bit
 -a, --audioout          Gibt die Audiospur direkt auf der Soundkarte aus
+-w, --wavfile           Speichert die Datenin ein wav Datei, auch eine direkte Ausgabe erfolgt
 -d, --directout         Startet die Audioausgabe direkt ohne Rückfrage
 -h, --help              Zeigt den Hilfetext zu den Parametern an
 -v, --version           Zeigt die aktuelle Version des Programms an

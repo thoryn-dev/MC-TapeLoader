@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 M. Fiedler (thoryn-dev)
+
 #include "Helper.h"
 
 void printHelp(){
@@ -17,11 +20,12 @@ Options:
                             3 = LC-80
   -p, --programnumber     Program number (default: 1)
   -g, --gain              Volume for soundcard playback with
-                          range from 0 to -60 dBFS
-                          (default: 10 dBFS)
+                          range from 0.0 to -60.0 dBFS
+                          (default: -10.0 dBFS)
   -s, --samplerate        Sample rate for WAV output file
-                             44100 kHz
-                             48000 kHz (default)
+                             22050 kHz
+                             44100 kHz (default)
+                             48000 kHz
                              96000 kHz
                             192000 kHz
   -r, --resolution        Resolution for WAV output file
@@ -40,15 +44,15 @@ data.wav are used. data.hex must be located in the same directory
 as TapeLoader.
 
 Example:
-  TapeLoader -t 2 -n 1 -s 48000 -r 8 -d -g -20
+  TapeLoader -i inputfile.hex -t 2 -p 1 -g -20.0 -d
 
 )";
 }
 
 void printVersion(){
     std::cerr << R"(
-TapeLoader 1.2.0 beta
-Copyright (C) 2023-2026 M. Fiedler (thoryn-dev)
+TapeLoader 1.3.0 beta (limping penguin)
+Copyright (C) 2026 M. Fiedler (thoryn-dev)
 License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.
