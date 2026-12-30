@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - Audio output gain control via parameter (-g / --gain)
 
 ### Changed
+- audio level in wav file limited to 90% of full scale to prevent clipping
 - change signal form to sinusoidal to prevent overshot and ringing
 - change terminal messages to fit IDE problem matcher
 
@@ -23,7 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - 
 
 ### Fixed
-- fix checksum calculation for LC-80 board
+- fix KIM-1 tranfer protocol implementation and run test
+- fix checksum calculation for LC-80 board and run test
 
 ### Security
 - 

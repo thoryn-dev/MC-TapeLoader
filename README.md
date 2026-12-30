@@ -31,10 +31,10 @@ Work is still in progress. 👨🏻‍💻
 - **Multiple Output Options:** Export a **WAV** file or transmit the program directly through the **sound card**.
 - **Platform-Independent Audio Output:** By utilizing [`miniaudio`](https://github.com/mackron/miniaudio), no OS-specific system functions are required to output the audio track.
 - **Supported Platforms:**
-    - Profi-5E
-    - KIM-1 (experimental)
-    - MPF-1 (experimental)
-    - LC-80 (experimental)
+    - Profi-5E (tested on the device)
+    - KIM-1 (tested with [Retrofixer KIM-1 Emulator](https://retrofixer.it/en/kim-1/))
+    - MPF-1 (not tested yet)
+    - LC-80 (tested with [JKCEMU Emulator](http://www.jens-mueller.org/jkcemu/))
 
 ## 💻 VS Code IDE Integration
 
@@ -124,6 +124,7 @@ Even though this is currently just a hobby project, there are still a few goals 
 - Gradually clean up, properly structure, and improve the codebase
 - Potentially add a lightweight graphical user interface (GUI)
 - Add support for additional microcomputer platforms
+- a decoder for received data in order to read hex data back from the board
 
 I will document ongoing progress in the [changelog](changelog.md) file.
 

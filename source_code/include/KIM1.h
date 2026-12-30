@@ -16,6 +16,6 @@ class KIM1 {
         std::vector<uint8_t>& dataStream;
         void encodeBit(bool);
         void encodeByte(uint8_t);
-        void encodeHex(uint8_t);
+        void encodeHex(const uint8_t);
         bool evenOddByte(uint8_t);
 };
