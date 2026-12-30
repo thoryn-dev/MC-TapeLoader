@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 - 
 
 ### Fixed
-- 
+- fix checksum calculation for LC-80 board
 
 ### Security
 - 

@@ -17,18 +17,18 @@ void LC80::SendData(int programNumber, uint16_t startAddress, uint16_t endAddres
     encodeByte(programNumber & 0xFF);
     encodeByte(programNumber >> 8);
     // Send memory start address (low byte send first)
-    encodeByte((startAddress & 0xFF)); // Memory start address
+    encodeByte((startAddress & 0xFF));
     encodeByte((startAddress >> 8));
     // Send memory end address (low byte send first)
-    encodeByte((endAddress & 0xFF));   // Memory end address
-    encodeByte((endAddress >> 8));
+    encodeByte(((endAddress + 1) & 0xFF));
+    encodeByte(((endAddress + 1) >> 8));
     // Send Checksum (calculation CheckSum8 Modulo 256)
-    chksum = (programNumber & 0xFF) +
-             (programNumber >> 8) +
-             (startAddress & 0xFF) +
-             (startAddress >> 8) +
-             (endAddress & 0xFF) +
-             (endAddress >> 8);
+    for (int i = 0; i < numberOfBytes; i++) {
+        // The variable must be uint8_t, or, if the data type is larger,
+        // the calculation must end with chksum = chksum & 0xFF; (modulo 256).
+        chksum += dataStream.at(i);  
+    }
+    msgHandler.sendMessage("Audio encoder", 0, 0, ConsoleOutput::MessageType::isData, std::format("Checksum of data block: 0x{:X}", chksum));
     encodeByte(chksum);
     // Generate middle sync sequence 2 kHz with 4000 cycles 
     audioCodec.generateWave(2000.0, 1, 0.0, 4000);
