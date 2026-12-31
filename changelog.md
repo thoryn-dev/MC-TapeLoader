@@ -8,11 +8,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com) and this p
 ## [Unreleased]
 
 ### Added
+- 
+
+### Changed
+- 
+
+### Deprecated
+- 
+
+### Removed
+- 
+
+### Fixed
+- 
+
+### Security
+- 
+
+---
+
+## [v1.4.0]
+
+### Added
 - add silent preamble and epilogue to audio data to prevent data truncation
 - implement new audio codec engine that utilize an I/Q modulator for more flexibility
 - Audio output gain control via parameter (-g / --gain)
 
 ### Changed
+- change default value of sample rate to 44100 Hz and resolution to 16 bit
 - audio level in wav file limited to 90% of full scale to prevent clipping
 - change signal form to sinusoidal to prevent overshot and ringing
 - change terminal messages to fit IDE problem matcher
