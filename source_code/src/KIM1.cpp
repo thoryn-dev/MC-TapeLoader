@@ -7,7 +7,7 @@ KIM1::KIM1(AudioCodec& audioCodec, std::vector<uint8_t>& dataStream) : audioCode
 
 KIM1::~KIM1() {}
 
-void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddress, uint16_t numberOfBytes){
+void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t numberOfBytes){
     // Calculate Checksum 16 bit modulo 65536
     uint16_t checksum = 0;
     checksum = checksum +
@@ -16,11 +16,6 @@ void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddres
     for (int i = 0; i < numberOfBytes; i++) {
         checksum = checksum + dataStream.at(i);
     }
-
-
-
-
-
     // Insert preamble without signal
     audioCodec.generateSilence(1);
     // Generate lead sync sequence by sending 'SYN' (0x16) 100 times
@@ -29,34 +24,21 @@ void KIM1::SendData(int programNumber, uint16_t startAddress, uint16_t endAddres
     }
     // Termination character '*' (0x2A)
     encodeByte(0x2A);
-    // Send program number (low byte send first)
+    // Send program number
     encodeHex(programNumber);
     // Send memory start address (low byte send first)
     encodeHex((startAddress & 0xFF));
     encodeHex((startAddress >> 8));
-    // Send memory end address (low byte send first)
-    //encodeHex((endAddress & 0xFF));
-    //encodeHex((endAddress >> 8));
     // Send data block from hex file
     for (int i = 0; i < numberOfBytes; i++) {
         encodeHex(dataStream.at(i));
-        //checksum += dataStream.at(i);
     }
     // Termination character for datablock '/' (0x2F)
     encodeByte(0x2F);
-    // Send Checksum (calculation CheckSum8 Modulo 256)
-    /*
-    checksum = checksum +
-               programNumber +
-               (startAddress & 0xFF) +
-               (startAddress >> 8) +
-               (endAddress & 0xFF) +
-               (endAddress >> 8) - 1;
-    */
     // Send Checksum to board
     encodeHex(checksum & 0x00FF);
     encodeHex((checksum & 0xFF00) >> 8);
-    // Send end two snych characters 'EOT' (0x04)
+    // Send end two characters 'EOT' (0x04)
     encodeByte(0x04);
     encodeByte(0x04);
     // Insert epilogue without signal
@@ -74,38 +56,14 @@ void KIM1::encodeBit(bool inBit) {
     }
 }
 
-
 void KIM1::encodeByte(uint8_t inByte) {
     bool bitStream = false;
-    //bool parity;
-    //parity = evenOddByte(inByte);
-    //encodeBit(0);
     for (int i = 0; i < 8; i++) {
         bitStream = inByte & 0b00000001;
         encodeBit(bitStream);
         inByte = inByte >> 1;
     }
-    //encodeBit(parity);
-    //encodeBit(1);
-    //encodeBit(1);
 }
-
-/*
-void KIM1::encodeByte(uint8_t inByte) {
-    bool bitStream = false;
-    bool parity;
-    parity = evenOddByte(inByte);
-    encodeBit(0);
-    for (int i = 0; i < 8; i++) {
-        bitStream = inByte & 0b00000001;
-        encodeBit(bitStream);
-        inByte = inByte >> 1;
-    }
-    encodeBit(parity);
-    encodeBit(1);
-    encodeBit(1);
-}
-    */
 
 void KIM1::encodeHex(const uint8_t inByte) {
     bool bitStream = false;
@@ -120,8 +78,6 @@ void KIM1::encodeHex(const uint8_t inByte) {
     else {
         hByte += 55;
     }
-    //bool hParity = evenOddByte(hByte);
-    //hByte = hByte | (hParity << 8);
     // Send upper uint8_t
     for (int i = 0; i < 8; i++) {
         bitStream = hByte & 0b00000001;
@@ -137,8 +93,6 @@ void KIM1::encodeHex(const uint8_t inByte) {
     else {
         lByte += 55;
     }
-    //bool lParity = evenOddByte(lByte);
-    //lByte = lByte | (lParity << 8);
     // Send lower uint8_t
     for (int i = 0; i < 8; i++) {
         bitStream = lByte & 0b00000001;

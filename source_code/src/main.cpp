@@ -41,7 +41,7 @@ int main(int argc, char* argv[]) {
     try {
 #pragma region Global variable declaration
         // Miscellaneous variables
-        constexpr std::string_view programVersion = "1.3.0 (limping penguin)";
+        constexpr std::string_view programVersion = "1.4.0 (limping penguin)";
         constexpr std::string_view platformName[] = { "Profi-5E/50E", "MPF-1", "KIM-1", "LC-80"};
         // Variables for configuration initialized with default values
         bool PlayAudio = false,                   // Flag = true - play audio direct on soundcard
@@ -87,8 +87,8 @@ int main(int argc, char* argv[]) {
         if (targetPlatform < 0 || targetPlatform > 3) {
             msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Target platform (-t / --target) must be between 0 and 3!");
         }
-        if (programNumber < 0 || programNumber > 65535) { // Todo: Check if all platforms use 16 bit program numbers
-            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 65535!");
+        if (programNumber < 0 || programNumber > 255) {
+            msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Program number (-p / --programnumber) must be between 0 and 255!");
         }
         if (outputVolume < -60.0f || outputVolume > 0.0f) {
             msgHandler.sendMessage("Parameter", 0, 0, ConsoleOutput::MessageType::isError, "Volume (-g / --gain) must be between 0.0 and -60.0!");
@@ -109,7 +109,7 @@ int main(int argc, char* argv[]) {
         }
         // Call function to shows version text on terminal
         if (showVersion) {
-            printVersion();
+            printVersion(programVersion);
             return 0;
         }
 #pragma endregion
@@ -167,7 +167,7 @@ int main(int argc, char* argv[]) {
         }
         case 2:{
             KIM1 kim1(audioCodec, dataStream);
-            kim1.SendData(programNumber, startAddress, endAddress, numberOfBytes);
+            kim1.SendData(programNumber, startAddress, numberOfBytes);
             break;
         }
         case 3:{

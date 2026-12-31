@@ -5,4 +5,4 @@
 #include <iostream>
 
 void printHelp();
-void printVersion();
+void printVersion(const std::string_view);

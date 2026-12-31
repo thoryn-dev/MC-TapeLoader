@@ -10,7 +10,7 @@ class KIM1 {
     public:
         KIM1(AudioCodec&, std::vector<uint8_t>&);
         ~KIM1();
-        void SendData(int, uint16_t, uint16_t, uint16_t);
+        void SendData(int, uint16_t, uint16_t);
     private:
         AudioCodec& audioCodec;
         std::vector<uint8_t>& dataStream;
