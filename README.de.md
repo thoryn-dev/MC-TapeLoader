@@ -52,8 +52,6 @@ Das Programm wird komplett über die Kommandozeile aufgerufen und bedient. TapeL
 
 Durch die Übergabe von Kommandozeilen-Parametern kann das Verhalten von TapeLoader komplett gesteuert werden. TapeLoader kann mithilfe dieser Parameter auch in ein Skript oder eine IDE integriert werden, sodass der Datentransfer auf ein Mikrocomputer-Board komplett aus der IDE erfolgen kann.
 
-⚠️ **Achtung:** Die Audiodaten werden vom Programm immer mit voller Aussteuerung generiert! Die Wiedergabe der umgewandelten HEX-Daten über Kopfhörer oder Lautsprecher kann bei nicht angepasster Lautstärkeeinstellung zu Gehörschäden führen.
-
 ### Kommandozeilen-Parameter
 
 Ein Beispiel für den korrekten Aufruf:
